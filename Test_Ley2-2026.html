@@ -118,6 +118,11 @@ button{font-family:inherit}
 .btn-star{background:rgba(245,158,11,.12);color:var(--yellow);border:1px solid rgba(245,158,11,.35);font-size:13px;padding:8px 14px}
 .btn-star.on{background:rgba(34,197,94,.12);color:var(--green);border-color:rgba(34,197,94,.35)}
 #btn-next{min-width:150px}
+.btn:disabled{opacity:.35;cursor:default;transform:none}
+#nav-r{display:flex;gap:10px;align-items:center}
+#review-note{display:none;background:rgba(124,92,252,.12);border:1px solid rgba(124,92,252,.4);color:#c9bcff;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+#review-note.show{display:block}
+#btn-justif{display:none;font-size:13px;padding:8px 14px;margin-bottom:12px}
 
 /* results */
 #results{padding:40px 20px}
@@ -213,11 +218,13 @@ button{font-family:inherit}
       </section>
 
       <section id="quiz" class="screen">
+        <div id="review-note">Estás viendo una pregunta ya contestada. Pulsa "Siguiente →" para volver a donde ibas.</div>
         <div id="q-meta"><div id="q-counter"></div><div id="q-art"></div></div>
         <div id="progress"><div></div></div>
         <div id="q-text"></div>
         <div id="options"></div>
         <div id="verdict"></div>
+        <button class="btn btn-ghost" id="btn-justif">💬 Ver justificación</button>
         <div id="justif"></div>
         <div id="master-row"><button class="btn btn-star" id="btn-master"></button></div>
       </section>
@@ -244,7 +251,7 @@ button{font-family:inherit}
       <div id="actionbar">
         <div class="inner">
           <button class="btn btn-ghost" id="btn-finish">⏹ Terminar</button>
-          <button class="btn btn-primary" id="btn-next">Siguiente →</button>
+          <div id="nav-r"><button class="btn btn-ghost" id="btn-prev">← Anterior</button><button class="btn btn-primary" id="btn-next">Siguiente →</button></div>
         </div>
       </div>
     </div>
@@ -374,7 +381,7 @@ function openSidebar(){ $('sidebar').classList.add('open'); $('overlay').classLi
 function closeSidebar(){ $('sidebar').classList.remove('open'); $('overlay').classList.remove('show'); }
 
 /* ---------- estado del test ---------- */
-var state = { openBlock:null, scope:null, queue:[], idx:0, ok:0, ko:0, sk:0, answered:false, results:[], timer:null, left:TIME };
+var state = { openBlock:null, scope:null, queue:[], idx:0, view:0, ok:0, ko:0, sk:0, answered:false, results:[], timer:null, left:TIME };
 
 function startBlock(bi){
   var b = LAW.blocks[bi];
@@ -395,7 +402,7 @@ function startSim(){
   begin({type:'sim', label:'Simulacro aleatorio · 50 preguntas'}, spreadShuffle(items));
 }
 function begin(scope, items){
-  state.scope = scope; state.queue = items; state.idx = 0;
+  state.scope = scope; state.queue = items; state.idx = 0; state.view = 0;
   state.ok = state.ko = state.sk = 0; state.results = [];
   state.openBlock = scope.bi != null ? scope.bi : state.openBlock;
   $('tb-title').textContent = scope.label;
@@ -411,10 +418,18 @@ function show(name){
 }
 
 /* ---------- pregunta ---------- */
-function current(){ return state.queue[state.idx]; }
+function current(){ return state.queue[state.view]; }
+function setJustif(on){
+  var j = $('justif'), q = current().q, b = $('btn-justif');
+  if(on){ j.innerHTML = ''; j.appendChild(el('strong', null, 'Respuesta ' + LETTERS[q[3]] + ') — ')); j.appendChild(document.createTextNode(q[4])); j.className = 'show'; b.textContent = '🙈 Ocultar justificación'; }
+  else { j.className = ''; j.innerHTML = ''; b.textContent = '💬 Ver justificación'; }
+  b.style.display = 'inline-block';
+}
+function resultAt(k){ for(var i=state.results.length-1;i>=0;i--){ if(state.results[i].pos===k) return state.results[i]; } return null; }
 function renderQuestion(){
+  state.view = state.idx;
   var it = current(); var q = it.q; var a = artById[it.art];
-  state.answered = false;
+  state.answered = false; state.view = state.idx; $('review-note').className = '';
   $('q-counter').textContent = 'Pregunta ' + (state.idx+1) + ' de ' + state.queue.length;
   $('q-art').textContent = a.label + (a.title ? ' · ' + a.title : '');
   $('progress').firstChild.style.width = (state.idx / state.queue.length * 100) + '%';
@@ -430,26 +445,61 @@ function renderQuestion(){
     box.appendChild(b);
   });
   $('verdict').className = ''; $('verdict').textContent = '';
-  $('justif').className = ''; $('justif').textContent = '';
+  $('justif').className = ''; $('justif').textContent = ''; $('btn-justif').style.display = 'none';
   updateMasterBtn();
   $('btn-next').textContent = state.idx === state.queue.length-1 ? 'Ver resultados →' : 'Siguiente →';
+  $('btn-prev').disabled = state.idx === 0;
   $('content').scrollTop = 0;
   startTimer();
 }
+/* ---------- volver a preguntas anteriores (solo lectura) ---------- */
+function showAt(k){
+  state.view = k; var it = state.queue[k]; var q = it.q; var a = artById[it.art]; var live = (k === state.idx);
+  var r = resultAt(k);
+  $('review-note').className = live ? '' : 'show';
+  $('q-counter').textContent = 'Pregunta ' + (k+1) + ' de ' + state.queue.length + (live ? '' : ' · ya contestada');
+  $('q-art').textContent = a.label + (a.title ? ' · ' + a.title : '');
+  var qt = $('q-text'); qt.innerHTML = '';
+  qt.appendChild(el('span', 'qn', q[0] + '.')); qt.appendChild(document.createTextNode(q[1]));
+  var box = $('options'); box.innerHTML = '';
+  q[2].forEach(function(txt, i){
+    var b = el('button', 'opt'); b.appendChild(el('span', 'lt', LETTERS[i])); b.appendChild(el('span', null, txt));
+    if(r){ b.disabled = true; if(i===q[3]) b.classList.add('correct'); else if(i===r.chosen) b.classList.add('wrong'); else b.classList.add('dim'); }
+    else b.onclick = function(){ answer(i); };
+    box.appendChild(b);
+  });
+  var v = $('verdict'), j = $('justif'); v.className = ''; v.textContent = ''; j.className = ''; j.innerHTML = '';
+  if(r){
+    if(r.res==='ok'){ v.textContent='✅ La acertaste'; v.className='show ok'; }
+    else if(r.res==='ko'){ v.textContent='❌ La fallaste · la correcta es la ' + LETTERS[q[3]] + ')'; v.className='show ko'; }
+    else { v.textContent='⏭ Omitida · la correcta es la ' + LETTERS[q[3]] + ')'; v.className='show sk'; }
+    setJustif(!!settings.justif);
+  } else $('btn-justif').style.display = 'none';
+  updateMasterBtn();
+  $('btn-prev').disabled = k === 0;
+  $('btn-next').textContent = (live && state.idx === state.queue.length-1) ? 'Ver resultados →' : 'Siguiente →';
+  $('content').scrollTop = 0;
+  if(live && !state.answered) resumeTimer();
+}
+function prev(){
+  if(state.view === 0) return;
+  if(state.view === state.idx) stopTimer();
+  showAt(state.view - 1);
+}
 
 function answer(i){
-  if(state.answered) return;
+  if(state.answered || state.view !== state.idx) return;
   var it = current(); var q = it.q; var c = q[3];
   state.answered = true; stopTimer();
   var res = (i === c) ? 'ok' : 'ko';
   if(res==='ok') state.ok++; else state.ko++;
-  state.results.push({item:it, res:res});
+  state.results.push({item:it, res:res, chosen:i, pos:state.idx});
   reveal(i, res);
 }
 function omit(reason){
   var it = current();
   state.answered = true; stopTimer(); state.sk++;
-  state.results.push({item:it, res:'sk'});
+  state.results.push({item:it, res:'sk', chosen:null, pos:state.idx});
   if(reason === 'time') reveal(null, 'time');
 }
 function reveal(chosen, res){
@@ -465,15 +515,11 @@ function reveal(chosen, res){
   if(res==='ok'){ v.textContent='✅ ¡Correcto!'; v.className='show ok'; }
   else if(res==='ko'){ v.textContent='❌ Incorrecto · la correcta es la ' + LETTERS[c] + ')'; v.className='show ko'; }
   else { v.textContent='⏱ Tiempo agotado · cuenta como omitida · la correcta es la ' + LETTERS[c] + ')'; v.className='show sk'; }
-  if(settings.justif){
-    var j = $('justif'); j.innerHTML = '';
-    j.appendChild(el('strong', null, 'Respuesta ' + LETTERS[c] + ') — '));
-    j.appendChild(document.createTextNode(current().q[4]));
-    j.className = 'show';
-  }
+  setJustif(!!settings.justif);
   updateScore();
 }
 function next(){
+  if(state.view < state.idx){ showAt(state.view + 1); return; }
   if(!state.answered) omit('skip');
   else updateScore();
   if(state.idx >= state.queue.length-1){ finish(); return; }
@@ -514,6 +560,15 @@ function startTimer(){
     if(state.left <= 0){ stopTimer(); if(!state.answered) omit('time'); }
   }, 1000);
 }
+function resumeTimer(){
+  stopTimer(); var pill = $('timer-pill'); pill.classList.toggle('on', !!settings.timer);
+  if(!settings.timer) return;
+  drawTimer();
+  state.timer = setInterval(function(){
+    state.left--; drawTimer();
+    if(state.left <= 0){ stopTimer(); if(!state.answered && state.view === state.idx) omit('time'); }
+  }, 1000);
+}
 function stopTimer(){ if(state.timer){ clearInterval(state.timer); state.timer = null; } }
 function drawTimer(){
   var s = Math.max(0, state.left);
@@ -537,6 +592,7 @@ function toggleMastered(){
 
 /* ---------- resultados ---------- */
 function finish(){
+  state.view = state.idx; $('review-note').className = '';
   stopTimer(); $('timer-pill').classList.remove('on');
   if(!state.answered && state.queue.length) omit('skip');
   var seen = state.ok + state.ko + state.sk;
@@ -584,16 +640,12 @@ function drawSettings(){
 function toggleSetting(k){
   settings[k] = !settings[k]; sset('settings', settings); drawSettings();
   if(k==='penalty') updateScore();
+  if(k==='justif' && $('quiz').classList.contains('show') && state.view < state.idx){ showAt(state.view); return; }
   if(k==='timer' && $('quiz').classList.contains('show')){
-    if(settings.timer && !state.answered) startTimer();
+    if(settings.timer && !state.answered && state.view === state.idx) startTimer();
     else { stopTimer(); $('timer-pill').classList.toggle('on', !!settings.timer); }
   }
-  if(k==='justif' && state.answered){
-    if(settings.justif){ var j=$('justif'); j.innerHTML=''; var c=current().q[3];
-      j.appendChild(el('strong', null, 'Respuesta ' + LETTERS[c] + ') — '));
-      j.appendChild(document.createTextNode(current().q[4])); j.className='show'; }
-    else $('justif').className='';
-  }
+  if(k==='justif' && state.answered){ setJustif(!!settings.justif); }
 }
 
 /* ---------- arranque ---------- */
@@ -611,6 +663,8 @@ function init(){
   $('btn-open-panel').onclick = function(){ if(window.matchMedia('(max-width:860px)').matches) openSidebar(); else { state.openBlock = 0; renderSidebar(); toast('Elige un título en el panel de la izquierda'); } };
   $('btn-sim').onclick = startSim;
   $('btn-next').onclick = next;
+  $('btn-prev').onclick = prev;
+  $('btn-justif').onclick = function(){ setJustif($('justif').className !== 'show'); };
   $('btn-finish').onclick = function(){ if(confirm('¿Terminar el test y ver los resultados?')) finish(); };
   $('btn-master').onclick = toggleMastered;
   $('btn-repeat').onclick = function(){ repeat(false); };
@@ -630,6 +684,8 @@ function init(){
     var map = {a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3};
     if(k in map && !e.ctrlKey && !e.metaKey){ answer(map[k]); e.preventDefault(); }
     else if(k==='enter' || k==='arrowright'){ next(); e.preventDefault(); }
+    else if(k==='arrowleft'){ prev(); e.preventDefault(); }
+    else if(k==='j' && $('btn-justif').style.display !== 'none'){ $('btn-justif').click(); e.preventDefault(); }
   });
 }
 init();
