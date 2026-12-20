@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Test Oposición — Carta Europea de Autonomía Local</title>
+<style>
+:root{
+  --bg:#0f1117;--surface:#1a1d27;--surface2:#222639;--border:#2e3350;
+  --accent:#4f7cff;--accent2:#7c5cfc;--green:#22c55e;--red:#ef4444;--yellow:#f59e0b;
+  --text:#e8eaf6;--muted:#8b90b0;--radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+button{font-family:inherit}
+#app{display:flex;height:100vh;height:100dvh;overflow:hidden}
+
+/* ── SIDEBAR ── */
+#sidebar{width:320px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+#sb-head{padding:18px 16px 12px;border-bottom:1px solid var(--border)}
+#sb-head a{font-size:12px;color:var(--muted);text-decoration:none}
+#sb-head a:hover{color:var(--accent)}
+#sb-head h1{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.08em;text-transform:uppercase;margin-top:8px}
+#sb-head p{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.4}
+#sb-list{flex:1;overflow-y:auto;padding:6px 0 24px;-webkit-overflow-scrolling:touch}
+.blk-h{width:100%;background:none;border:none;border-left:3px solid transparent;color:var(--text);text-align:left;padding:11px 14px 11px 13px;cursor:pointer;display:flex;gap:8px;align-items:flex-start}
+.blk-h:hover{background:var(--surface2)}
+.blk-h .chev{color:var(--muted);font-size:11px;margin-top:3px;transition:transform .2s;flex-shrink:0;width:10px}
+.blk.open .blk-h .chev{transform:rotate(90deg)}
+.blk.open .blk-h{border-left-color:var(--accent);background:rgba(79,124,255,.06)}
+.blk-h .bt{flex:1;min-width:0}
+.blk-h .bl{font-size:13px;font-weight:700;line-height:1.35}
+.blk-h .bs{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.35}
+.badge{font-size:11px;background:var(--surface2);padding:2px 8px;border-radius:20px;color:var(--muted);flex-shrink:0;margin-top:1px}
+.blk-body{display:none;padding:2px 0 8px}
+.blk.open .blk-body{display:block}
+.row{width:100%;background:none;border:none;color:var(--muted);text-align:left;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 14px 8px 34px;font-size:12.5px;line-height:1.35}
+.row:hover{background:rgba(255,255,255,.04);color:var(--text)}
+.row.all{color:var(--accent);font-weight:600}
+.row .rl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .rl b{color:var(--text);font-weight:600}
+.row .dot{width:6px;height:6px;border-radius:50%;background:var(--border);flex-shrink:0}
+.row.cur .dot{background:var(--accent2)}
+.row.cur .rl b{color:var(--accent2)}
+.row.mastered .rl{text-decoration:line-through;opacity:.5}
+.row.mastered .dot{background:var(--green)}
+.row .cnt{font-size:11px;opacity:.8;flex-shrink:0}
+
+/* ── MAIN ── */
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+#topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#menu-btn{display:none;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;width:38px;height:36px;font-size:17px;cursor:pointer}
+#tb-title{font-size:14px;font-weight:700;flex:1;min-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pills{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pill{font-size:12.5px;padding:5px 11px;border-radius:20px;background:var(--surface2);color:var(--muted);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.pill b{color:var(--text);font-variant-numeric:tabular-nums}
+.pill.ok b{color:var(--green)}.pill.ko b{color:var(--red)}
+#timer-pill{display:none}
+#timer-pill.on{display:flex}
+#timer-pill b{color:var(--yellow)}
+#timer-pill.warn{background:rgba(239,68,68,.18)}
+#timer-pill.warn b{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.icon-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;white-space:nowrap}
+.icon-btn:hover{color:var(--text);border-color:var(--accent)}
+
+#content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.screen{display:none}
+.screen.show{display:block}
+
+/* welcome */
+#welcome{max-width:640px;margin:0 auto;padding:56px 24px;text-align:center}
+#welcome h2{font-size:24px;font-weight:800;margin-bottom:10px}
+#welcome p{color:var(--muted);font-size:15px;line-height:1.6;margin-bottom:8px}
+.wstats{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:26px 0}
+.wstat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 18px;min-width:120px}
+.wstat .n{font-size:24px;font-weight:800;color:var(--accent)}
+.wstat .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.wbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* question */
+#quiz{max-width:820px;margin:0 auto;padding:28px 32px 120px}
+#q-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#q-counter{font-size:12px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+#q-art{font-size:12px;color:var(--accent2);font-weight:600}
+#progress{height:4px;background:var(--surface2);border-radius:4px;overflow:hidden;margin-bottom:22px}
+#progress div{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .25s}
+#q-text{font-size:17px;line-height:1.6;font-weight:500;margin-bottom:24px}
+#q-text .qn{color:var(--muted);font-weight:700;margin-right:4px}
+#options{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}
+.opt{background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:13px 16px;text-align:left;color:var(--text);font-size:15px;line-height:1.5;cursor:pointer;display:flex;align-items:flex-start;gap:12px;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent);background:rgba(79,124,255,.06)}
+.opt:disabled{cursor:default}
+.opt .lt{min-width:26px;height:26px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;margin-top:-1px}
+.opt.correct{border-color:var(--green);background:rgba(34,197,94,.1)}
+.opt.correct .lt{background:var(--green);color:#04130a}
+.opt.wrong{border-color:var(--red);background:rgba(239,68,68,.1)}
+.opt.wrong .lt{background:var(--red);color:#fff}
+.opt.dim{opacity:.55}
+#verdict{display:none;font-size:14px;font-weight:700;margin-bottom:10px}
+#verdict.show{display:block}
+#verdict.ok{color:var(--green)}#verdict.ko{color:var(--red)}#verdict.sk{color:var(--yellow)}
+#justif{display:none;background:var(--surface2);border-left:3px solid var(--accent2);border-radius:0 var(--radius) var(--radius) 0;padding:13px 16px;font-size:14px;line-height:1.6;color:#c4c8e4;margin-bottom:22px;white-space:pre-line}
+#justif.show{display:block}
+#justif strong{color:var(--text)}
+#master-row{margin-top:8px}
+#actionbar{position:sticky;bottom:0;background:linear-gradient(180deg,rgba(15,17,23,0),var(--bg) 30%);padding:18px 32px calc(16px + env(safe-area-inset-bottom));display:none}
+#actionbar.show{display:block}
+#actionbar .inner{max-width:756px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+
+.btn{padding:11px 22px;border-radius:9px;border:none;cursor:pointer;font-size:14.5px;font-weight:600;transition:opacity .15s,transform .1s}
+.btn:hover{opacity:.9;transform:translateY(-1px)}
+.btn:active{transform:none}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn-ghost{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text)}
+.btn-star{background:rgba(245,158,11,.12);color:var(--yellow);border:1px solid rgba(245,158,11,.35);font-size:13px;padding:8px 14px}
+.btn-star.on{background:rgba(34,197,94,.12);color:var(--green);border-color:rgba(34,197,94,.35)}
+#btn-next{min-width:150px}
+.btn:disabled{opacity:.35;cursor:default;transform:none}
+#nav-r{display:flex;gap:10px;align-items:center}
+#review-note{display:none;background:rgba(124,92,252,.12);border:1px solid rgba(124,92,252,.4);color:#c9bcff;border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:14px}
+#review-note.show{display:block}
+#btn-justif{display:none;font-size:13px;padding:8px 14px;margin-bottom:12px}
+
+/* results */
+#results{padding:40px 20px}
+.rcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px 28px;max-width:560px;margin:0 auto;text-align:center}
+.rcard h2{font-size:21px}
+.rcard .scope{color:var(--muted);font-size:13px;margin-top:4px}
+.grade{font-size:60px;font-weight:800;margin:18px 0 2px;font-variant-numeric:tabular-nums}
+.grade.pass{color:var(--green)}.grade.fail{color:var(--red)}
+.rmeta{font-size:13.5px;color:var(--muted);margin-bottom:22px;line-height:1.7}
+.rmeta b{color:var(--text)}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.rcell{background:var(--surface2);border-radius:10px;padding:14px 8px}
+.rcell .n{font-size:28px;font-weight:800}
+.rcell .l{font-size:11px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.05em}
+.rcell.ok .n{color:var(--green)}.rcell.ko .n{color:var(--red)}.rcell.sk .n{color:var(--muted)}
+.rbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* settings modal */
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center;padding:16px}
+#modal.show{display:flex}
+.mbox{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;width:100%;max-width:420px}
+.mbox h3{font-size:17px;margin-bottom:16px}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.srow:last-of-type{border-bottom:none}
+.sl{font-size:14px;font-weight:600}
+.ss{font-size:12px;color:var(--muted);margin-top:2px}
+.tog{width:44px;height:24px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);position:relative;flex-shrink:0;transition:background .2s}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:transform .2s,background .2s}
+.tog.on{background:var(--accent);border-color:var(--accent)}
+.tog.on::after{transform:translateX(20px);background:#fff}
+.mreset{margin-top:14px;font-size:12px;color:var(--muted);background:none;border:none;text-decoration:underline;cursor:pointer}
+
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-10px);background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:120;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+#overlay{display:none}
+
+/* ── MOBILE ── */
+@media (max-width:860px){
+  #sidebar{position:fixed;top:0;left:0;bottom:0;z-index:60;width:86vw;max-width:340px;transform:translateX(-100%);transition:transform .25s}
+  #sidebar.open{transform:none;box-shadow:0 0 40px rgba(0,0,0,.6)}
+  #overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}
+  #overlay.show{display:block}
+  #menu-btn{display:block}
+  #topbar{padding:8px 12px;gap:8px}
+  #tb-title{flex:1;min-width:0}
+  #btn-settings .lbl{display:none}
+  #btn-settings{font-size:16px;padding:5px 11px}
+  .pills{order:2;width:100%}
+  #quiz{padding:20px 16px 110px}
+  #q-text{font-size:16px}
+  .opt{font-size:14.5px;padding:12px 13px}
+  #actionbar{padding:14px 16px calc(12px + env(safe-area-inset-bottom))}
+  #btn-next{flex:1}
+  .grade{font-size:52px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="sidebar" aria-label="Títulos y artículos">
+    <div id="sb-head">
+      <a href="index.html">← Todas las leyes</a>
+      <h1>📋 Carta Europea de Autonomía Local</h1>
+      <p>Carta Europea de Autonomía Local (Estrasburgo, 15 de octubre de 1985)</p>
+    </div>
+    <div id="sb-list"></div>
+  </nav>
+  <div id="overlay"></div>
+
+  <div id="main">
+    <div id="topbar">
+      <button id="menu-btn" aria-label="Abrir panel">☰</button>
+      <div id="tb-title">Carta Europea de Autonomía Local</div>
+      <button class="icon-btn" id="btn-settings" aria-label="Ajustes">⚙<span class="lbl"> Ajustes</span></button>
+      <div class="pills">
+        <div class="pill ok" title="Aciertos">✅ <b id="sc-ok">0</b></div>
+        <div class="pill ko" title="Fallos">❌ <b id="sc-ko">0</b></div>
+        <div class="pill" title="Nota sobre 10">📊 Nota <b id="sc-nota">—</b></div>
+        <div class="pill" id="timer-pill" title="Tiempo restante">⏱ <b id="sc-timer">1:00</b></div>
+      </div>
+    </div>
+
+    <div id="content">
+      <section id="welcome" class="screen show">
+        <h2>Carta Europea de Autonomía Local · Batería completa</h2>
+        <p>Elige un título en el panel lateral y pulsa <b>▶ Todo el título</b>, o entra en un artículo concreto. Las preguntas se barajan cada vez que empiezas.</p>
+        <div class="wstats" id="wstats"></div>
+        <div class="wbtns">
+          <button class="btn btn-primary" id="btn-open-panel">☰ Elegir título</button>
+          <button class="btn btn-ghost" id="btn-sim">🎲 Simulacro aleatorio (50)</button>
+        </div>
+      </section>
+
+      <section id="quiz" class="screen">
+        <div id="review-note">Estás viendo una pregunta ya contestada. Pulsa "Siguiente →" para volver a donde ibas.</div>
+        <div id="q-meta"><div id="q-counter"></div><div id="q-art"></div></div>
+        <div id="progress"><div></div></div>
+        <div id="q-text"></div>
+        <div id="options"></div>
+        <div id="verdict"></div>
+        <button class="btn btn-ghost" id="btn-justif">💬 Ver justificación</button>
+        <div id="justif"></div>
+        <div id="master-row"><button class="btn btn-star" id="btn-master"></button></div>
+      </section>
+
+      <section id="results" class="screen">
+        <div class="rcard">
+          <h2>Resultados</h2>
+          <div class="scope" id="r-scope"></div>
+          <div class="grade" id="r-grade"></div>
+          <div class="rmeta" id="r-meta"></div>
+          <div class="rgrid">
+            <div class="rcell ok"><div class="n" id="r-ok"></div><div class="l">Aciertos</div></div>
+            <div class="rcell ko"><div class="n" id="r-ko"></div><div class="l">Fallos</div></div>
+            <div class="rcell sk"><div class="n" id="r-sk"></div><div class="l">Omitidas</div></div>
+          </div>
+          <div class="rbtns">
+            <button class="btn btn-primary" id="btn-repeat">🔄 Repetir</button>
+            <button class="btn btn-ghost" id="btn-repeat-ko">❌ Repetir falladas</button>
+            <button class="btn btn-ghost" id="btn-home">🏠 Inicio</button>
+          </div>
+        </div>
+      </section>
+
+      <div id="actionbar">
+        <div class="inner">
+          <button class="btn btn-ghost" id="btn-finish">⏹ Terminar</button>
+          <div id="nav-r"><button class="btn btn-ghost" id="btn-prev">← Anterior</button><button class="btn btn-primary" id="btn-next">Siguiente →</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal" role="dialog" aria-modal="true">
+  <div class="mbox">
+    <h3>⚙ Ajustes</h3>
+    <div class="srow" data-k="penalty"><div><div class="sl">Penalización</div><div class="ss">3 errores restan 1 acierto</div></div><div class="tog" id="tog-penalty"></div></div>
+    <div class="srow" data-k="timer"><div><div class="sl">Cronómetro</div><div class="ss">1 minuto por pregunta · aviso en rojo los últimos 15 s</div></div><div class="tog" id="tog-timer"></div></div>
+    <div class="srow" data-k="justif"><div><div class="sl">Justificación</div><div class="ss">Mostrar la justificación al corregir</div></div><div class="tog" id="tog-justif"></div></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:14px" id="btn-close-settings">Cerrar</button>
+    <div style="text-align:center"><button class="mreset" id="btn-reset-mastered">Quitar todos los artículos dominados</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script id="law-data" type="application/json">{"blocks":[{"label":"Identificación de la norma","short":"Identificación de la norma","sub":"","arts":[{"id":"ident|Identificación","label":"Identificación","title":"Identificación de la norma","full":"Identificación de la norma","q":[[1,"Según los datos oficiales de publicación de la Carta Europea de Autonomía Local, ¿dónde y en qué fecha se hizo la Carta?",["En Madrid, el 15 de octubre de 1985.","En Estrasburgo, el 20 de enero de 1988.","En Madrid, el 24 de febrero de 1989.","En Estrasburgo, el 15 de octubre de 1985."],3,"Título: «Carta Europea de Autonomía Local. Hecha en Estrasburgo el 15 de octubre de 1985.» Trampa: el 20 de enero de 1988 (b)) es la fecha en que se da el Instrumento de Ratificación, el 24 de febrero de 1989 (c)) es la fecha del BOE, y Madrid (a), c)) es el lugar donde se da el Instrumento, no donde se hizo la Carta."],[2,"Según los datos oficiales de publicación de la Carta Europea de Autonomía Local, ¿en qué diario oficial, con qué número y en qué fecha se publicó?",["En el «BOE» núm. 74, de 15 de octubre de 1985.","En el «BOE» núm. 74, de 24 de febrero de 1989.","En el «BOE» núm. 47, de 24 de febrero de 1989.","En el «BOE» núm. 47, de 20 de enero de 1988."],2,"Publicación: ««BOE» núm. 47, de 24 de febrero de 1989» Trampa: el número es el 47, no el 74 (a), b)); el 20 de enero de 1988 (d)) es la fecha del Instrumento y el 15 de octubre de 1985 (a)) la de la Carta."],[3,"Según el Instrumento de Ratificación de la Carta Europea de Autonomía Local, ¿en qué lugar y en qué fecha se dio el Instrumento?",["En Madrid, a 20 de enero de 1988.","En Estrasburgo, a 24 de febrero de 1989.","En Estrasburgo, a 20 de enero de 1988.","En Madrid, a 15 de octubre de 1985."],0,"Instrumento: «Dado en Madrid a 20 de enero de 1988.» Trampa: el 15 de octubre de 1985 (d)) es la fecha en que se hizo y firmó la Carta en Estrasburgo; Estrasburgo (b), c)) es el lugar de la Carta, no del Instrumento; el 24 de febrero de 1989 (b)) es la fecha del BOE."],[4,"Según el Instrumento de Ratificación de la Carta Europea de Autonomía Local, ¿qué examen de la Carta y qué trámite parlamentario hace constar antes de aprobarla y ratificarla?",["Vistos y examinados los dieciocho artículos de la Carta, y solicitada a las Cortes Generales la autorización prevista en el artículo 94.1 de la Constitución.","Vistos y examinados los dieciocho artículos de la Carta, y concedida por las Cortes Generales la autorización prevista en el artículo 94.1 de la Constitución.","Vistos y examinados los veinte artículos de la Carta, y concedida por las Cortes Generales la autorización prevista en el artículo 94.1 de la Constitución.","Vistos y examinados los veinte artículos de la Carta, y solicitada a las Cortes Generales la autorización prevista en el artículo 94.1 de la Constitución."],1,"Instrumento: «Vistos y examinados los dieciocho artículos de dicha Carta, Concedida por las Cortes Generales la autorización prevista en el artículo 94.1 de la Constitución, Vengo en aprobar y ratificar cuanto en ella se dispone» Trampa: el Instrumento examina dieciocho artículos, no veinte (c), d)), que es el número mínimo de apartados del art. 12.1; y la autorización consta como ya concedida por las Cortes Generales, no como solicitada (a), d))."],[5,"Según el Instrumento de Ratificación de la Carta Europea de Autonomía Local, ¿qué declara España sobre la aplicación de la Carta en todo el territorio del Estado?",["Que podrá aplicarse en relación con las colectividades contempladas en la legislación española de régimen local y previstas en los artículos 141 y 142 de la Constitución.","Que podrá aplicarse en relación con las colectividades contempladas en la legislación española de régimen local y previstas en los artículos 140 y 141 de la Constitución.","Que se aplicará en relación con las colectividades contempladas en la legislación española de régimen local y previstas en los artículos 141 y 142 de la Constitución.","Que se aplicará en relación con las colectividades contempladas en la legislación española de régimen local y previstas en los artículos 140 y 141 de la Constitución."],3,"Declaración: «El Reino de España declara que la Carta Europea de la Autonomía Local se aplicará en todo el territorio del Estado en relación con las colectividades contempladas en la legislación española de régimen local y previstas en los artículos 140 y 141 de la Constitución.» Trampa: la declaración dice que la Carta se aplicará, no que podrá aplicarse (a), b)); y cita los artículos 140 y 141, no el 141 y el 142 (a), c))."],[6,"Según el Instrumento de Ratificación de la Carta Europea de Autonomía Local, ¿en qué medida declara España que no se considera vinculada por el artículo 3.2 de la Carta?",["En la medida en que el sistema de sufragio universal haya de ser puesto en práctica en las colectividades locales menores.","En la medida en que el sistema de sufragio universal haya de ser puesto en práctica en la totalidad de las colectividades locales.","En la medida en que el sistema de elección directa haya de ser puesto en práctica en las colectividades locales menores.","En la medida en que el sistema de elección directa haya de ser puesto en práctica en la totalidad de las colectividades locales."],3,"Declaración: «el Reino de España únicamente no se considera vinculado por el apartado 2 del artículo 3 de la Carta en la medida en que el sistema de elección directa en ella previsto haya de ser puesto en práctica en la totalidad de las colectividades locales incluidas en el ámbito de aplicación de la misma» Trampa: la reserva se refiere a la elección directa, no al sufragio universal (a), b)), y a la totalidad de las colectividades locales, no a las menores (a), c))."]]}]},{"label":"Estructura de la norma","short":"Estructura de la norma","sub":"","arts":[{"id":"pre|Estructura de la Carta Europea de Autonomía Local","label":"Estructura","title":"Estructura de la norma","full":"Estructura de la Carta Europea de Autonomía Local","q":[[7,"Según la estructura de la Carta Europea de Autonomía Local, ¿qué precede a su articulado y cuántos artículos tiene?",["Un preámbulo, y el articulado consta de veinte artículos.","Una exposición de motivos, y el articulado consta de dieciocho artículos.","Un preámbulo, y el articulado consta de dieciocho artículos.","Una exposición de motivos, y el articulado consta de veinte artículos."],2,"Estructura: la Carta va precedida de un «PREÁMBULO» y el Instrumento dice: «Vistos y examinados los dieciocho artículos de dicha Carta» Trampa: no hay exposición de motivos (b), d)) y son dieciocho artículos, no veinte (a), d)); veinte es el número mínimo de apartados del art. 12.1."],[8,"Según la estructura de la Carta Europea de Autonomía Local, ¿en cuántas partes se divide su articulado y qué rúbrica lleva la segunda?",["En cuatro partes, y la segunda lleva por rúbrica «Disposiciones varias».","En tres partes, y la segunda lleva por rúbrica «Otras disposiciones».","En cuatro partes, y la segunda lleva por rúbrica «Otras disposiciones».","En tres partes, y la segunda lleva por rúbrica «Disposiciones varias»."],3,"Estructura: el articulado se divide en «PRIMERA PARTE», «SEGUNDA PARTE» y «TERCERA PARTE», y solo la segunda lleva rúbrica: «Disposiciones varias» Trampa: no hay cuarta parte (a), c)) y la rúbrica no es otras disposiciones (b), c))."],[9,"Según la estructura de la Carta Europea de Autonomía Local, ¿qué artículos abarcan su primera y su segunda parte?",["La primera, los artículos 1 a 11, y la segunda, los artículos 12 a 14.","La primera, los artículos 1 a 11, y la segunda, los artículos 12 a 15.","La primera, los artículos 1 a 9, y la segunda, los artículos 10 a 15.","La primera, los artículos 1 a 9, y la segunda, los artículos 10 a 14."],0,"Estructura: la primera parte comprende los arts. 1 («Artículo 1.») a 11 («Artículo 11. Protección legal de la autonomía local.») y la segunda los arts. 12 («Artículo 12. Compromisos.») a 14 («Artículo 14. Comunicación de información.»). Trampa: el art. 15 ya pertenece a la tercera parte (b), c)) y los arts. 10 y 11 cierran la primera (c), d))."],[10,"Según la estructura de la Carta Europea de Autonomía Local, ¿qué artículos abarca su tercera parte?",["La tercera parte abarca los artículos 15 a 18.","La tercera parte abarca los artículos 16 a 20.","La tercera parte abarca los artículos 15 a 20.","La tercera parte abarca los artículos 16 a 18."],0,"Estructura: la tercera parte empieza con el «Artículo 15. Firma, ratificación y entrada en vigor.» y termina con el «Artículo 18. Notificación.» Trampa: el art. 15 abre la tercera parte, no la segunda (b), d)), y la Carta acaba en el art. 18, sin arts. 19 y 20 (b), c))."],[11,"Según la estructura de la Carta Europea de Autonomía Local, ¿qué materia NO regula su segunda parte, a la vista de las rúbricas de sus artículos?",["Las Entidades a las cuales se aplica la Carta.","La comunicación de información al Secretario general.","La cláusula territorial de aplicación de la Carta.","Los compromisos que asume cada parte contratante."],2,"Estructura: la cláusula territorial está en la tercera parte: «Artículo 16. Cláusula territorial.» La segunda parte comprende el «Artículo 12. Compromisos.», el «Artículo 13. Entidades a las cuales se aplica la Carta.» y el «Artículo 14. Comunicación de información.» Trampa: a), b) y d) corresponden a las rúbricas de los arts. 12, 13 y 14."],[12,"Según la estructura de la Carta Europea de Autonomía Local, ¿qué materias regulan, según sus rúbricas, los artículos de su tercera parte?",["La firma, ratificación y entrada en vigor, la comunicación de información, la denuncia y la notificación.","Los compromisos, la cláusula territorial, la denuncia y la notificación.","Los compromisos, la comunicación de información, la denuncia y la notificación.","La firma, ratificación y entrada en vigor, la cláusula territorial, la denuncia y la notificación."],3,"Estructura: la tercera parte comprende el «Artículo 15. Firma, ratificación y entrada en vigor.», el «Artículo 16. Cláusula territorial.», el «Artículo 17. Denuncia.» y el «Artículo 18. Notificación.» Trampa: los compromisos (b), c)) y la comunicación de información (a), c)) son las rúbricas de los arts. 12 y 14, de la segunda parte."],[13,"Según la estructura de la Carta Europea de Autonomía Local, ¿cuál de estos artículos NO lleva rúbrica?",["El artículo 2.","El artículo 7.","El artículo 4.","El artículo 1."],3,"Estructura: el art. 1 carece de rúbrica: «Artículo 1. Las partes contratantes se comprometen» Trampa: los arts. 2, 4 y 7 llevan rúbrica: «Artículo 2. Fundamento constitucional y legal de la autonomía local.», «Artículo 4. Alcance de la autonomía local.» y «Artículo 7. Condiciones del ejercicio de las responsabilidades a nivel local.»"],[14,"Según la estructura de la Carta Europea de Autonomía Local, señale la opción INCORRECTA sobre las rúbricas de sus artículos.",["Artículo 10. El derecho de asociación de las Entidades locales.","Artículo 3. Concepto de la autonomía local.","Artículo 11. Control administrativo de los actos de las Entidades locales.","Artículo 9. Los recursos financieros de las Entidades locales."],2,"Estructura: la rúbrica del art. 11 es «Artículo 11. Protección legal de la autonomía local.»; el control administrativo es la rúbrica del «Artículo 8. Control administrativo de los actos de las Entidades locales.» Las opciones a), b) y d) reproducen literalmente las rúbricas de los arts. 9, 10 y 3."],[15,"Según la estructura de la Carta Europea de Autonomía Local, ¿qué artículos regulan, respectivamente, la cláusula territorial y la denuncia?",["Los artículos 6 y 7, respectivamente.","Los artículos 16 y 17, respectivamente.","Los artículos 6 y 17, respectivamente.","Los artículos 16 y 7, respectivamente."],1,"Estructura: «Artículo 16. Cláusula territorial.» y «Artículo 17. Denuncia.» Trampa: el art. 7 regula las condiciones del ejercicio de las responsabilidades a nivel local (a), d)) y el art. 6 la adecuación de las estructuras y de los medios administrativos (a), c))."],[16,"Según la estructura de la Carta Europea de Autonomía Local, ¿qué artículos regulan, respectivamente, la comunicación de información y las Entidades a las cuales se aplica la Carta?",["Los artículos 4 y 13, respectivamente.","Los artículos 14 y 15, respectivamente.","Los artículos 4 y 15, respectivamente.","Los artículos 14 y 13, respectivamente."],3,"Estructura: «Artículo 14. Comunicación de información.» y «Artículo 13. Entidades a las cuales se aplica la Carta.» Trampa: el art. 15 regula la firma, ratificación y entrada en vigor (b), c)) y el art. 4 el alcance de la autonomía local (a), c))."]]}]},{"label":"Primera parte — arts. 1 al 11","short":"Primera parte","sub":"","arts":[{"id":"a3|Art. 1","label":"Art. 1","title":"Vinculación de las partes (sin rúbrica)","full":"Artículo 1","q":[[17,"Según el artículo 1 de la Carta Europea de Autonomía Local, ¿quiénes asumen un compromiso respecto de los preceptos de la Carta y en qué consiste?",["Los Estados miembros del Consejo de Europa, que se comprometen a considerarse vinculados por ellos.","Las partes contratantes, que se comprometen a considerarse vinculadas por ellos.","Las partes contratantes, que se comprometen a aplicarlos en su derecho interno.","Los Estados miembros del Consejo de Europa, que se comprometen a aplicarlos en su derecho interno."],1,"Art. 1: «Las partes contratantes se comprometen a considerarse vinculadas por los artículos siguientes» Trampa: el compromiso lo asumen las partes contratantes, no los Estados miembros del Consejo de Europa (a), d)), a cuya firma está abierta la Carta según el art. 15.1; y consiste en considerarse vinculadas, no en aplicar los artículos en su derecho interno (c), d))."],[18,"Según el artículo 1 de la Carta Europea de Autonomía Local, ¿qué delimita el compromiso que en él se asume?",["Los requisitos y plazos prescritos por el artículo 12 de la presente Carta.","Los requisitos y plazos prescritos por el artículo 4 de la presente Carta.","La forma y las condiciones prescritas por el artículo 12 de la presente Carta.","La forma y las condiciones prescritas por el artículo 4 de la presente Carta."],2,"Art. 1: «de la forma y en las condiciones prescritas por el artículo 12 de la presente Carta» Trampa: la remisión es al art. 12 (Compromisos), no al art. 4 (b), d)), y se refiere a la forma y las condiciones, no a requisitos y plazos (a), b))."],[19,"Según el artículo 1 de la Carta Europea de Autonomía Local, ¿a qué artículos de la Carta se refiere el compromiso que en él se recoge?",["A los artículos de la presente Carta designados en el momento de su entrada en vigor.","A los artículos siguientes de la presente Carta.","A los artículos de la presente Carta designados en el momento de la firma.","A los artículos de la presente Carta que autorice cada parlamento nacional."],1,"Art. 1: «se comprometen a considerarse vinculadas por los artículos siguientes de la forma y en las condiciones prescritas por el artículo 12 de la presente Carta» Trampa: el art. 1 se refiere a los artículos siguientes; no prevé designarlos al firmar (c)) ni al entrar en vigor (a)), ni los condiciona a la autorización de cada parlamento (d)); según el art. 12.2, los párrafos elegidos se notifican al depositar los instrumentos de ratificación, aceptación o aprobación."]]},{"id":"a3|Art. 2","label":"Art. 2","title":"Fundamento constitucional y legal de la autonomía local","full":"Artículo 2. Fundamento constitucional y legal de la autonomía local","q":[[20,"Según el artículo 2 de la Carta Europea de Autonomía Local, ¿qué establece sobre la autonomía local en relación con la legislación interna?",["Que puede estar asegurada en la legislación interna.","Que debe estar reconocida en la legislación interna.","Que puede estar reconocida en la legislación interna.","Que debe estar asegurada en la legislación interna."],1,"Art. 2: «El principio de la autonomía local debe estar reconocido en la legislación interna» Trampa: es un deber, no una facultad (a), c)), y el verbo es reconocer, no asegurar (a), d)). La opción correcta adapta la concordancia al sujeto del enunciado."],[21,"Según el artículo 2 de la Carta Europea de Autonomía Local, ¿en qué normas y con qué matiz se contempla la autonomía local?",["En la Constitución y, normalmente, en la legislación interna.","En la legislación interna y, normalmente, en la Constitución.","En la legislación interna y, en lo posible, en la Constitución.","En la Constitución y, en lo posible, en la legislación interna."],2,"Art. 2: «en la legislación interna y, en lo posible, en la Constitución» Trampa: el matiz en lo posible acompaña a la Constitución, no a la legislación interna (a), d)); y el matiz no es normalmente (a), b)), que es el del art. 4.4."],[22,"Según el artículo 2 de la Carta Europea de Autonomía Local, ¿qué categoría jurídica atribuye a la autonomía local al regular su fundamento constitucional y legal?",["La de garantía institucional de la autonomía local.","La de derecho a la autonomía local.","La de libertad de las Entidades locales.","La de principio de la autonomía local."],3,"Art. 2: «El principio de la autonomía local debe estar reconocido en la legislación interna y, en lo posible, en la Constitución.» Trampa: el art. 2 se refiere al principio; el derecho (b)) es el término del art. 3.1 («el derecho y la capacidad efectiva»), la libertad (c)) aparece en el art. 4.2 («libertad plena para ejercer su iniciativa») y la garantía institucional (a)) no figura en la Carta."]]},{"id":"a3|Art. 3","label":"Art. 3","title":"Concepto de la autonomía local","full":"Artículo 3. Concepto de la autonomía local","q":[[23,"Según el artículo 3.1 de la Carta Europea de Autonomía Local, ¿qué se entiende por autonomía local en cuanto a su naturaleza y al alcance de los asuntos públicos?",["El derecho y la capacidad efectiva de las Entidades locales de ordenar y gestionar una parte importante de los asuntos públicos.","El derecho y la capacidad efectiva de las Entidades locales de ordenar y gestionar la mayor parte de los asuntos públicos.","La potestad y la capacidad jurídica de las Entidades locales de ordenar y gestionar una parte importante de los asuntos públicos.","La potestad y la capacidad jurídica de las Entidades locales de ordenar y gestionar la mayor parte de los asuntos públicos."],0,"Art. 3.1: «Por autonomía local se entiende el derecho y la capacidad efectiva de las Entidades locales de ordenar y gestionar una parte importante de los asuntos públicos» Trampa: no es potestad ni capacidad jurídica (c), d)) y no es la mayor parte de los asuntos públicos, sino una parte importante (b), d))."],[24,"Según el artículo 3.1 de la Carta Europea de Autonomía Local, ¿en qué marco y en beneficio de quién ordenan y gestionan las Entidades locales los asuntos públicos que les corresponden?",["En el marco de la Constitución, bajo su propia responsabilidad y en beneficio del interés general.","En el marco de la Ley, bajo su propia responsabilidad y en beneficio de sus habitantes.","En el marco de la Ley, bajo su propia responsabilidad y en beneficio del interés general.","En el marco de la Constitución, bajo su propia responsabilidad y en beneficio de sus habitantes."],1,"Art. 3.1: «en el marco de la Ley, bajo su propia responsabilidad y en beneficio de sus habitantes» Trampa: el marco es la Ley, no la Constitución (a), d)), y la gestión es en beneficio de sus habitantes, no del interés general (a), c))."],[25,"Según el artículo 3.2 de la Carta Europea de Autonomía Local, ¿por quién se ejerce el derecho de autonomía local y qué se prevé sobre los órganos ejecutivos?",["Por Plenos o Juntas, que pueden disponer de órganos ejecutivos responsables ante los ciudadanos.","Por Plenos o Juntas, que deben disponer de órganos ejecutivos responsables ante ellos mismos.","Por Asambleas o Consejos, que pueden disponer de órganos ejecutivos responsables ante ellos mismos.","Por Asambleas o Consejos, que deben disponer de órganos ejecutivos responsables ante los ciudadanos."],2,"Art. 3.2: «Este derecho se ejerce por Asambleas o Consejos integrados por miembros elegidos por sufragio libre, secreto, igual, directo y universal y que pueden disponer de órganos ejecutivos responsables ante ellos mismos.» Trampa: la Carta habla de Asambleas o Consejos, no de Plenos o Juntas (a), b)); pueden disponer, no deben (b), d)); y los órganos ejecutivos responden ante las Asambleas o Consejos, no ante los ciudadanos (a), d))."],[26,"Según el artículo 3.2 de la Carta Europea de Autonomía Local, ¿qué incidencia tiene el ejercicio de ese derecho por órganos electos sobre el recurso a las asambleas de vecinos o al referéndum?",["No le causará perjuicio, allí donde esté permitido por la Constitución.","Lo hará subsidiario, allí donde esté permitido por la Ley.","No le causará perjuicio, allí donde esté permitido por la Ley.","Lo hará subsidiario, allí donde esté permitido por la Constitución."],2,"Art. 3.2: «Esta disposición no causará perjuicio al recurso a las asambleas de vecinos, al referéndum o a cualquier otra forma de participación directa de los ciudadanos, allí donde esté permitido por la Ley.» Trampa: el límite es lo permitido por la Ley, no por la Constitución (a), d)); y la Carta no convierte ese recurso en subsidiario (b), d))."]]},{"id":"a3|Art. 4","label":"Art. 4","title":"Alcance de la autonomía local","full":"Artículo 4. Alcance de la autonomía local","q":[[27,"Según el artículo 4.1 de la Carta Europea de Autonomía Local, ¿qué competencias de las Entidades locales vienen fijadas y por qué normas?",["Las competencias plenas, que vienen fijadas por la Constitución o por la Ley.","Las competencias básicas, que vienen fijadas por la Constitución o por la Ley.","Las competencias básicas, que vienen fijadas por sus propios Estatutos.","Las competencias plenas, que vienen fijadas por sus propios Estatutos."],1,"Art. 4.1: «Las competencias básicas de las Entidades locales vienen fijadas por la Constitución o por la Ley.» Trampa: la Carta habla de competencias básicas, no plenas (a), d)); la plenitud es la cualidad que el art. 4.4 predica de las competencias encomendadas, y no las remite a estatutos de las propias Entidades (c), d))."],[28,"Según el artículo 4.1 de la Carta Europea de Autonomía Local, ¿qué atribución adicional de competencias a las Entidades locales se admite y con qué requisito?",["La de competencias para fines generales, previo convenio.","La de competencias para fines específicos, de conformidad con la Ley.","La de competencias para fines generales, de conformidad con la Ley.","La de competencias para fines específicos, previo convenio."],1,"Art. 4.1: «Sin embargo, esta disposición no impide la atribución a las Entidades locales de competencias para fines específicos, de conformidad con la Ley.» Trampa: los fines son específicos, no generales (a), c)), y el requisito es la conformidad con la Ley, no un convenio (a), d))."],[29,"Según el artículo 4.2 de la Carta Europea de Autonomía Local, ¿qué libertad tienen las Entidades locales para ejercer su iniciativa, dentro de qué ámbito y en qué materias?",["Libertad plena, dentro del ámbito de la Ley, en toda materia que no esté excluida de su competencia o atribuida a otra autoridad.","Libertad suficiente, dentro del ámbito de la Constitución, en toda materia que no esté excluida de su competencia o atribuida a otra autoridad.","Libertad suficiente, dentro del ámbito de la Ley, en toda materia que tengan atribuida como competencia propia.","Libertad plena, dentro del ámbito de la Constitución, en toda materia que tengan atribuida como competencia propia."],0,"Art. 4.2: «Las Entidades locales tienen, dentro del ámbito de la Ley, libertad plena para ejercer su iniciativa en toda materia que no esté excluida de su competencia o atribuida a otra autoridad.» Trampa: la libertad es plena, no suficiente (b), c)); el ámbito es el de la Ley, no el de la Constitución (b), d)); y la iniciativa se extiende a toda materia no excluida ni atribuida a otra autoridad, no solo a las que tengan atribuidas como competencia propia (c), d))."],[30,"Según el artículo 4.3 de la Carta Europea de Autonomía Local, ¿con qué matices debe incumbir el ejercicio de las competencias públicas a las autoridades más cercanas a los ciudadanos?",["Debe, de modo general, incumbir preferentemente a las autoridades más cercanas a los ciudadanos.","Debe, en lo posible, incumbir preferentemente a las autoridades más cercanas a los ciudadanos.","Debe, de modo general, incumbir normalmente a las autoridades más cercanas a los ciudadanos.","Debe, en lo posible, incumbir normalmente a las autoridades más cercanas a los ciudadanos."],0,"Art. 4.3: «El ejercicio de las competencias públicas debe, de modo general, incumbir preferentemente a las autoridades más cercanas a los ciudadanos.» Trampa: en lo posible (b), d)) es el matiz del art. 4.5 y normalmente (c), d)) el del art. 4.4."],[31,"Según el artículo 4.3 de la Carta Europea de Autonomía Local, ¿qué debe tener en cuenta la atribución de una competencia a otra autoridad?",["La amplitud o la naturaleza de la tarea o las necesidades de eficacia o equidad.","La amplitud o la naturaleza de la tarea o las necesidades de eficacia o economía.","La amplitud o la complejidad de la tarea o las necesidades de eficacia o economía.","La amplitud o la complejidad de la tarea o las necesidades de eficacia o equidad."],1,"Art. 4.3: «La atribución de una competencia a otra autoridad debe tener en cuenta la amplitud o la naturaleza de la tarea o las necesidades de eficacia o economía.» Trampa: la Carta habla de naturaleza, no de complejidad, de la tarea (c), d)), y de eficacia o economía, no de eficacia o equidad (a), d))."],[32,"Según el artículo 4.4 de la Carta Europea de Autonomía Local, ¿cómo deben ser las competencias encomendadas a las Entidades locales?",["Deben ser normalmente plenas y completas.","Deben ser normalmente plenas y propias.","Deben ser, en lo posible, plenas y completas.","Deben ser, en lo posible, plenas y propias."],0,"Art. 4.4: «Las competencias encomendadas a las Entidades locales, deben ser normalmente plenas y completas.» Trampa: el matiz es normalmente, no en lo posible (c), d)), que es el del art. 4.5; y deben ser plenas y completas, no plenas y propias (b), d))."],[33,"Según el artículo 4.4 de la Carta Europea de Autonomía Local, ¿qué se establece respecto de la intervención de otra autoridad central o regional sobre las competencias de las Entidades locales?",["No pueden ser puestas en tela de juicio ni limitadas por ella, más que dentro del ámbito de la Ley.","No pueden ser puestas en tela de juicio ni limitadas por ella, más que en situaciones de urgencia debidamente justificadas.","No pueden ser puestas en tela de juicio ni limitadas por ella, más que por sentencia firme.","No pueden ser puestas en tela de juicio ni limitadas por ella, más que dentro del ámbito de la Constitución."],0,"Art. 4.4: «No pueden ser puestas en tela de juicio ni limitadas por otra autoridad central o regional, más que dentro del ámbito de la Ley.» Trampa: la única salvedad es el ámbito de la Ley; no el de la Constitución (d)), ni una sentencia firme (c)), ni situaciones de urgencia (b))."],[34,"Según el artículo 4.5 de la Carta Europea de Autonomía Local, ¿de qué libertad deben disfrutar las Entidades locales en caso de delegación de poderes por una autoridad central o regional?",["Deben disfrutar de modo general de la libertad de adaptar su ejercicio a las condiciones locales.","Deben disfrutar en lo posible de la libertad de adaptar su ejercicio a las condiciones locales.","Deben disfrutar en lo posible de la libertad de ejercerlos sin sujeción a instrucciones.","Deben disfrutar de modo general de la libertad de ejercerlos sin sujeción a instrucciones."],1,"Art. 4.5: «En caso de delegación de poderes por una autoridad central o regional, las Entidades locales deben disfrutar en lo posible de la libertad de adaptar su ejercicio a las condiciones locales.» Trampa: de modo general (a), d)) es el matiz del art. 4.3; y la libertad es la de adaptar su ejercicio a las condiciones locales, no la de ejercer los poderes sin sujeción a instrucciones (c), d))."],[35,"Según el artículo 4.6 de la Carta Europea de Autonomía Local, ¿cómo y sobre qué cuestiones deben ser consultadas las Entidades locales en los procesos de planificación y de decisión?",["En la medida de lo posible, con carácter previo y por escrito, para las cuestiones que afecten a sus competencias propias.","En la medida de lo posible, a su debido tiempo y de forma apropiada, para todas las cuestiones que les afectan directamente.","Preferentemente, con carácter previo y por escrito, para todas las cuestiones que les afectan directamente.","Preferentemente, a su debido tiempo y de forma apropiada, para las cuestiones que afecten a sus competencias propias."],1,"Art. 4.6: «Las Entidades locales deben ser consultadas, en la medida de lo posible, a su debido tiempo y de forma apropiada, a lo largo de los procesos de planificación y de decisión para todas las cuestiones que les afectan directamente.» Trampa: el matiz es en la medida de lo posible, no preferentemente (c), d)); la consulta es a su debido tiempo y de forma apropiada, no previa y por escrito (a), c)); y abarca todas las cuestiones que les afectan directamente, no solo las de sus competencias propias (a), d))."]]},{"id":"a3|Art. 5","label":"Art. 5","title":"Protección de los límites territoriales de las Entidades locales","full":"Artículo 5. Protección de los límites territoriales de las Entidades locales","q":[[36,"Según el artículo 5 de la Carta Europea de Autonomía Local, ante cualquier modificación de los límites territoriales locales, ¿quiénes deben intervenir y de qué modo?",["Las colectividades locales vecinas, que deberán ser informadas.","Las colectividades locales afectadas, que deberán ser informadas.","Las colectividades locales afectadas, que deberán ser consultadas.","Las colectividades locales vecinas, que deberán ser consultadas."],2,"Art. 5: «Para cualquier modificación de los límites territoriales locales, las colectividades locales afectadas deberán ser consultadas previamente» Trampa: son las colectividades afectadas, no las vecinas (a), d)), y deben ser consultadas, no simplemente informadas (a), b))."],[37,"Según el artículo 5 de la Carta Europea de Autonomía Local, ¿en qué momento debe producirse la intervención de las colectividades locales y qué papel tiene el referéndum?",["En el curso del procedimiento y, llegado el caso, por vía de referéndum.","Previamente y, llegado el caso, por vía de referéndum.","Previamente y, en lo posible, por vía de referéndum.","En el curso del procedimiento y, en lo posible, por vía de referéndum."],1,"Art. 5: «deberán ser consultadas previamente, llegado el caso, por vía de referéndum» Trampa: la consulta es previa, no en el curso del procedimiento (a), d)), y el referéndum procede llegado el caso, no en lo posible (c), d)), matiz que la Carta emplea en los arts. 2 y 4.5."],[38,"Según el artículo 5 de la Carta Europea de Autonomía Local, ¿dónde cabe recurrir al referéndum en el procedimiento de modificación de los límites territoriales locales?",["Allá donde la Constitución lo permita.","Allá donde la Constitución lo exija.","Allá donde la legislación lo exija.","Allá donde la legislación lo permita."],3,"Art. 5: «por vía de referéndum allá donde la legislación lo permita» Trampa: la Carta remite a la legislación, no a la Constitución (a), b)), y exige que lo permita, no que lo exija (b), c))."]]},{"id":"a3|Art. 6","label":"Art. 6","title":"Adecuación de las estructuras y de los medios administrativos a los cometidos de las Entidades locales:","full":"Artículo 6. Adecuación de las estructuras y de los medios administrativos a los cometidos de las Entidades locales:","q":[[39,"Según el artículo 6.1 de la Carta Europea de Autonomía Local, ¿con qué salvedad y con qué finalidad deben poder las Entidades locales definir por sí mismas sus estructuras administrativas internas?",["Sin perjuicio de las disposiciones más generales creadas por la Ley, con objeto de adaptarlas a sus recursos disponibles y a fin de permitir una gestión económica.","Sin perjuicio de las disposiciones más generales creadas por la Ley, con objeto de adaptarlas a sus necesidades específicas y a fin de permitir una gestión eficaz.","Sin perjuicio de las disposiciones más generales creadas por la Constitución, con objeto de adaptarlas a sus recursos disponibles y a fin de permitir una gestión económica.","Sin perjuicio de las disposiciones más generales creadas por la Constitución, con objeto de adaptarlas a sus necesidades específicas y a fin de permitir una gestión eficaz."],1,"Art. 6.1: «Sin perjuicio de las disposiciones más generales creadas por la Ley, las Entidades locales deben poder definir por sí mismas las estructuras administrativas internas con las que pretenden dotarse, con objeto de adaptarlas a sus necesidades específicas y a fin de permitir una gestión eficaz.» Trampa: las disposiciones más generales son las creadas por la Ley, no por la Constitución (c), d)); y la finalidad es adaptarlas a sus necesidades específicas y una gestión eficaz, no a sus recursos y una gestión económica (a), c))."],[40,"Según el artículo 6.2 de la Carta Europea de Autonomía Local, ¿qué establece sobre el Estatuto del personal de las Entidades locales en relación con la selección?",["Debe garantizar una selección abierta, fundamentado en los principios de mérito y capacidad.","Debe permitir una selección abierta, fundamentado en los principios de mérito y capacidad.","Debe permitir una selección de calidad, fundamentado en los principios de mérito y capacidad.","Debe garantizar una selección de calidad, fundamentado en los principios de mérito y capacidad."],2,"Art. 6.2: «El Estatuto del personal de las Entidades locales debe permitir una selección de calidad, fundamentado en los principios de mérito y capacidad» Trampa: el verbo es permitir, no garantizar (a), d)), y la selección es de calidad, no abierta (a), b)). La concordancia de la cita literal se reproduce tal cual en las cuatro opciones."],[41,"Según el artículo 6.2 de la Carta Europea de Autonomía Local, ¿qué condiciones adecuadas debe reunir el Estatuto del personal de las Entidades locales?",["Condiciones adecuadas de formación, movilidad y estabilidad en el empleo.","Condiciones adecuadas de formación, remuneración y estabilidad en el empleo.","Condiciones adecuadas de formación, movilidad y perspectivas de carrera.","Condiciones adecuadas de formación, remuneración y perspectivas de carrera."],3,"Art. 6.2: «a este fin, debe reunir condiciones adecuadas de formación, remuneración y perspectivas de carrera» Trampa: la movilidad (a), c)) y la estabilidad en el empleo (a), b)) no figuran en el precepto."]]},{"id":"a3|Art. 7","label":"Art. 7","title":"Condiciones del ejercicio de las responsabilidades a nivel local","full":"Artículo 7. Condiciones del ejercicio de las responsabilidades a nivel local","q":[[42,"Según el artículo 7.1 de la Carta Europea de Autonomía Local, ¿qué establece sobre el Estatuto de los representantes locales y el ejercicio de su mandato?",["Debe asegurar el libre ejercicio de su mandato.","Debe asegurar el ejercicio transparente de su mandato.","Debe asegurar el leal ejercicio de su mandato.","Debe asegurar el ejercicio responsable de su mandato."],0,"Art. 7.1: «El Estatuto de los representantes locales debe asegurar el libre ejercicio de su mandato.» Trampa: el ejercicio que debe asegurarse es libre; la Carta no lo califica de leal (c)), responsable (d)) ni transparente (b))."],[43,"Según el artículo 7.2 de la Carta Europea de Autonomía Local, ¿qué compensación financiera debe permitir el Estatuto de los representantes locales por los gastos y por los beneficios perdidos?",["La íntegra de los gastos causados con motivo del ejercicio de su mandato y, en lo posible, la de los beneficios perdidos.","La íntegra de los gastos causados con motivo del ejercicio de su mandato y, si llega el caso, la de los beneficios perdidos.","La adecuada a los gastos causados con motivo del ejercicio de su mandato y, en lo posible, la de los beneficios perdidos.","La adecuada a los gastos causados con motivo del ejercicio de su mandato y, si llega el caso, la de los beneficios perdidos."],3,"Art. 7.2: «Debe permitir la compensación financiera adecuada a los gastos causados con motivo del ejercicio de su mandato, así como si llega el caso, la compensación financiera de los beneficios perdidos» Trampa: la compensación de gastos es adecuada, no íntegra (a), b)), y la de beneficios perdidos procede si llega el caso, no en lo posible (a), c))."],[44,"Según el artículo 7.2 de la Carta Europea de Autonomía Local, ¿qué otras previsiones menciona, junto a la compensación financiera de los beneficios perdidos, para los representantes locales?",["Una remuneración del trabajo desempeñado y la cobertura social correspondiente.","Una remuneración del trabajo desempeñado y la reserva de su puesto.","Una indemnización por cese en el cargo y la cobertura social correspondiente.","Una indemnización por cese en el cargo y la reserva de su puesto."],0,"Art. 7.2: «o una remuneración del trabajo desempeñado y la cobertura social correspondiente» Trampa: la indemnización por cese (c), d)) y la reserva del puesto (b), d)) no figuran en el precepto."],[45,"Según el artículo 7.3 de la Carta Europea de Autonomía Local, ¿por qué vías pueden fijarse las funciones y actividades incompatibles con el mandato del representante local?",["No pueden ser fijadas más que por la Constitución o por los reglamentos orgánicos locales.","No pueden ser fijadas más que por Ley o por principios jurídicos fundamentales.","No pueden ser fijadas más que por Ley o por los reglamentos orgánicos locales.","No pueden ser fijadas más que por la Constitución o por principios jurídicos fundamentales."],1,"Art. 7.3: «Las funciones y actividades incompatibles con el mandato del representante local no pueden ser fijadas más que por Ley o por principios jurídicos fundamentales.» Trampa: la Carta se refiere a la Ley, no a la Constitución (a), d)), y a principios jurídicos fundamentales, no a reglamentos orgánicos locales (a), c))."]]},{"id":"a3|Art. 8","label":"Art. 8","title":"Control administrativo de los actos de las Entidades locales","full":"Artículo 8. Control administrativo de los actos de las Entidades locales","q":[[46,"Según el artículo 8.1 de la Carta Europea de Autonomía Local, ¿cómo puede ejercerse todo control administrativo sobre las Entidades locales?",["No puede ser ejercido sino según los plazos y los modos previstos por la Constitución o por Ley.","No puede ser ejercido sino según los plazos y los modos previstos por la autoridad central o regional.","No puede ser ejercido sino según las formas y en los casos previstos por la Constitución o por Ley.","No puede ser ejercido sino según las formas y en los casos previstos por la autoridad central o regional."],2,"Art. 8.1: «Todo control administrativo sobre las Entidades locales no puede ser ejercido sino según las formas y en los casos previstos por la Constitución o por Ley.» Trampa: la Carta habla de formas y casos, no de plazos y modos (a), b)), y su previsión corresponde a la Constitución o la Ley, no a la autoridad central o regional (b), d))."],[47,"Según el artículo 8.2 de la Carta Europea de Autonomía Local, ¿qué se establece sobre el objetivo del control administrativo de los actos de las Entidades locales?",["No debe normalmente tener como objetivo más que asegurar el respeto a la legalidad y de los principios constitucionales.","No debe en lo posible tener como objetivo más que asegurar el respeto a la legalidad y de los principios constitucionales.","No debe normalmente tener como objetivo más que asegurar el respeto a la legalidad y de los principios generales.","No debe en lo posible tener como objetivo más que asegurar el respeto a la legalidad y de los principios generales."],0,"Art. 8.2: «Todo control administrativo de los actos de las Entidades locales no debe normalmente tener como objetivo más que asegurar el respeto a la legalidad y de los principios constitucionales.» Trampa: el matiz es normalmente, no en lo posible (b), d)), y los principios son los constitucionales, no los generales (c), d))."],[48,"Según el artículo 8.2 de la Carta Europea de Autonomía Local, ¿qué se establece sobre la extensión del control administrativo a un control de oportunidad ejercido por autoridades de nivel superior?",["Deberá extenderse a él respecto de las competencias cuya titularidad se haya delegado en las Entidades locales.","Podrá extenderse a él respecto de las competencias cuya titularidad se haya delegado en las Entidades locales.","Podrá extenderse a él respecto de las competencias cuya ejecución se haya delegado en las Entidades locales.","Deberá extenderse a él respecto de las competencias cuya ejecución se haya delegado en las Entidades locales."],2,"Art. 8.2: «Sin embargo, tal control podrá extenderse a un control de oportunidad, ejercido por autoridades de nivel superior, respecto de las competencias cuya ejecución se haya delegado en las Entidades locales.» Trampa: es una facultad, no un deber (a), d)); y se refiere a competencias cuya ejecución, no cuya titularidad, se haya delegado (a), b))."],[49,"Según el artículo 8.3 de la Carta Europea de Autonomía Local, ¿qué proporcionalidad debe mantenerse en el ejercicio del control administrativo de las Entidades locales?",["Una proporcionalidad entre la amplitud de la intervención de la autoridad de control y la importancia de los intereses que pretende salvaguardar.","Una proporcionalidad entre la duración de la intervención de la autoridad de control y la gravedad de la ilegalidad que pretende corregir.","Una proporcionalidad entre la duración de la intervención de la autoridad de control y la importancia de los intereses que pretende salvaguardar.","Una proporcionalidad entre la amplitud de la intervención de la autoridad de control y la gravedad de la ilegalidad que pretende corregir."],0,"Art. 8.3: «El control administrativo de las Entidades locales debe ejercerse manteniendo una proporcionalidad entre la amplitud de la intervención de la autoridad de control y la importancia de los intereses que pretende salvaguardar.» Trampa: se mide la amplitud, no la duración, de la intervención (b), c)), y se compara con la importancia de los intereses que pretende salvaguardar, no con la gravedad de la ilegalidad (b), d))."]]},{"id":"a3|Art. 9","label":"Art. 9","title":"Los recursos financieros de las Entidades locales","full":"Artículo 9. Los recursos financieros de las Entidades locales","q":[[50,"Según el artículo 9.1 de la Carta Europea de Autonomía Local, ¿en qué marco tienen derecho las Entidades locales a recursos propios suficientes y cómo pueden disponer de ellos?",["En el marco de la política presupuestaria del Estado, y pueden disponer de ellos en las condiciones que fije la Ley.","En el marco de la política presupuestaria del Estado, y pueden disponer libremente de ellos en el ejercicio de sus competencias.","En el marco de la política económica nacional, y pueden disponer libremente de ellos en el ejercicio de sus competencias.","En el marco de la política económica nacional, y pueden disponer de ellos en las condiciones que fije la Ley."],2,"Art. 9.1: «Las Entidades locales tienen derecho, en el marco de la política económica nacional, a tener recursos propios suficientes de los cuales pueden disponer libremente en el ejercicio de sus competencias.» Trampa: el marco es la política económica nacional, no la política presupuestaria del Estado (a), b)); y la disposición es libre en el ejercicio de sus competencias, no en las condiciones que fije la Ley (a), d))."],[51,"Según el artículo 9.2 de la Carta Europea de Autonomía Local, ¿qué relación deben guardar los recursos financieros de las Entidades locales con sus competencias?",["Deben ser proporcionales a las competencias que efectivamente ejerzan.","Deben ser proporcionales a las competencias previstas por la Constitución o por la Ley.","Deben cubrir íntegramente el coste de las competencias que efectivamente ejerzan.","Deben cubrir íntegramente el coste de las competencias previstas por la Constitución o por la Ley."],1,"Art. 9.2: «Los recursos financieros de las Entidades locales deben ser proporcionales a las competencias previstas por la Constitución o por la Ley.» Trampa: la referencia son las competencias previstas por la Constitución o por la Ley, no las que efectivamente ejerzan (a), c)); y se exige proporcionalidad, no cobertura íntegra del coste (c), d))."],[52,"Según el artículo 9.3 de la Carta Europea de Autonomía Local, ¿qué parte de los recursos financieros locales debe provenir de ingresos patrimoniales y de tributos locales, y de qué tributos?",["Una parte al menos, procedente de tributos locales respecto de los que tengan la potestad de regular la base imponible dentro de los límites de la Constitución.","La mayor parte, procedente de tributos locales respecto de los que tengan la potestad de regular la base imponible dentro de los límites de la Constitución.","Una parte al menos, procedente de tributos locales respecto de los que tengan la potestad de fijar la cuota o el tipo dentro de los límites de la Ley.","La mayor parte, procedente de tributos locales respecto de los que tengan la potestad de fijar la cuota o el tipo dentro de los límites de la Ley."],2,"Art. 9.3: «Una parte al menos de los recursos financieros de las Entidades locales debe provenir de ingresos patrimoniales y de tributos locales respecto de los que tengan la potestad de fijar la cuota o el tipo dentro de los límites de la Ley.» Trampa: la Carta exige una parte al menos, no la mayor parte (b), d)); y la potestad es fijar la cuota o el tipo dentro de los límites de la Ley, no regular la base imponible dentro de los límites de la Constitución (a), b))."],[53,"Según el artículo 9.4 de la Carta Europea de Autonomía Local, ¿cómo deben ser los sistemas financieros sobre los que descansan los recursos de las Entidades locales?",["De una naturaleza suficientemente diversificada y evolutiva como para permitirles seguir, en la medida de lo posible y en la práctica, la evolución real de los costes.","De una naturaleza suficientemente estable y previsible como para permitirles seguir, en la medida de lo posible y en la práctica, la evolución real de las necesidades de su población.","De una naturaleza suficientemente estable y previsible como para permitirles seguir, en la medida de lo posible y en la práctica, la evolución real de los costes.","De una naturaleza suficientemente diversificada y evolutiva como para permitirles seguir, en la medida de lo posible y en la práctica, la evolución real de las necesidades de su población."],0,"Art. 9.4: «Los sistemas financieros sobre los cuales descansan los recursos de que disponen las Entidades locales deben ser de una naturaleza suficientemente diversificada y evolutiva como para permitirles seguir, en la medida de lo posible y en la práctica, la evolución real de los costes del ejercicio de sus competencias.» Trampa: la naturaleza es diversificada y evolutiva, no estable y previsible (b), c)); y lo que deben permitir seguir es la evolución real de los costes del ejercicio de sus competencias, no la de las necesidades de su población (b), d))."],[54,"Según el artículo 9.5 de la Carta Europea de Autonomía Local, ¿qué efectos deben corregir los procedimientos de compensación financiera que reclama la protección de las Entidades locales financieramente más débiles?",["Los del desigual reparto de las fuentes potenciales de financiación, así como de las cargas que les incumben.","Los del desigual reparto de los ingresos ya recaudados, así como de las cargas que les incumben.","Los del desigual reparto de los ingresos ya recaudados, así como de las competencias que tienen atribuidas.","Los del desigual reparto de las fuentes potenciales de financiación, así como de las competencias que tienen atribuidas."],0,"Art. 9.5: «La protección de las Entidades locales financieramente más débiles reclama la adopción de procedimientos de compensación financiera o de las medidas equivalentes destinadas a corregir los efectos del desigual reparto de las fuentes potenciales de financiación, así como de las cargas que les incumben.» Trampa: se corrige el reparto de las fuentes potenciales de financiación, no de los ingresos ya recaudados (b), c)); y de las cargas que les incumben, no de las competencias atribuidas (c), d))."],[55,"Según el artículo 9.5 de la Carta Europea de Autonomía Local, ¿qué límite deben respetar los procedimientos de compensación financiera o las medidas equivalentes?",["Normalmente, no deben reducir los recursos propios de las Entidades locales, en su propio ámbito de competencia.","No deben reducir la libertad de opción de las Entidades locales, en su propio ámbito de competencia.","No deben reducir los recursos propios de las Entidades locales, en su propio ámbito de competencia.","Normalmente, no deben reducir la libertad de opción de las Entidades locales, en su propio ámbito de competencia."],1,"Art. 9.5: «Tales procedimientos o medidas no deben reducir la libertad de opción de las Entidades locales, en su propio ámbito de competencia.» Trampa: lo protegido es la libertad de opción, no los recursos propios (a), c)); y la prohibición no lleva el matiz «normalmente» (a), d)), que la Carta usa en otros preceptos, como el art. 4.4 o el art. 8.2."],[56,"Según el artículo 9.6 de la Carta Europea de Autonomía Local, ¿qué participación corresponde a las Entidades locales en las modalidades de adjudicación a éstas de los recursos redistribuidos?",["Deben dar su conformidad, según formas apropiadas, a esas modalidades.","Deben ser consultadas, con carácter vinculante, sobre esas modalidades.","Deben dar su conformidad, con carácter vinculante, a esas modalidades.","Deben ser consultadas, según formas apropiadas, sobre esas modalidades."],3,"Art. 9.6: «Las Entidades locales deben ser consultadas según formas apropiadas, sobre las modalidades de adjudicación a éstas de los recursos redistribuidos.» Trampa: se exige consulta, no conformidad (a), c)); y según formas apropiadas, sin carácter vinculante (b), c))."],[57,"Según el artículo 9.7 de la Carta Europea de Autonomía Local, ¿qué se establece sobre el destino de las subvenciones concedidas a las Entidades locales?",["Salvo que la Ley disponga otra cosa, no deben ser destinadas a la financiación de proyectos específicos.","En la medida de lo posible, no deben ser destinadas a la financiación de proyectos específicos.","En la medida de lo posible, deben ser destinadas a la financiación de proyectos específicos.","Salvo que la Ley disponga otra cosa, deben ser destinadas a la financiación de proyectos específicos."],1,"Art. 9.7: «En la medida de lo posible, las subvenciones concedidas a las Entidades locales no deben ser destinadas a la financiación de proyectos específicos.» Trampa: c) y d) invierten la regla; a) y d) sustituyen el matiz «En la medida de lo posible» por una salvedad legal que la Carta no prevé."],[58,"Según el artículo 9.8 de la Carta Europea de Autonomía Local, ¿qué se establece sobre el acceso de las Entidades locales al mercado de capitales?",["Para financiar sus gastos de inversión, deben tener acceso, de conformidad con la Ley, al mercado europeo de capitales.","Para financiar sus gastos de inversión, deben tener acceso, de conformidad con la Ley, al mercado nacional de capitales.","Para financiar sus gastos corrientes, deben tener acceso, de conformidad con la Ley, al mercado nacional de capitales.","Para financiar sus gastos corrientes, deben tener acceso, de conformidad con la Ley, al mercado europeo de capitales."],1,"Art. 9.8: «Con el fin de financiar sus gastos de inversión, las Entidades locales deben tener acceso, de conformidad con la Ley, al mercado nacional de capitales.» Trampa: el fin son los gastos de inversión, no los corrientes (c), d)); y el mercado es el nacional, no el europeo (a), d))."]]},{"id":"a3|Art. 10","label":"Art. 10","title":"El derecho de asociación de las Entidades locales","full":"Artículo 10. El derecho de asociación de las Entidades locales","q":[[59,"Según el artículo 10.1 de la Carta Europea de Autonomía Local, ¿qué derecho tienen las Entidades locales, en el ejercicio de sus competencias, respecto de otras Entidades locales?",["Cooperar y, en el ámbito de la Constitución, asociarse con ellas para la ejecución de obras públicas.","Cooperar y, en el ámbito de la Ley, asociarse con ellas para la realización de tareas de interés común.","Cooperar y, en el ámbito de la Ley, asociarse con ellas para la ejecución de obras públicas.","Cooperar y, en el ámbito de la Constitución, asociarse con ellas para la realización de tareas de interés común."],1,"Art. 10.1: «Las Entidades locales tienen el derecho, en el ejercicio de sus competencias, de cooperar y, en el ámbito de la Ley, asociarse con otras Entidades locales para la realización de tareas de interés común.» Trampa: la asociación es en el ámbito de la Ley, no de la Constitución (a), d)); y su fin es la realización de tareas de interés común, no la ejecución de obras públicas (a), c))."],[60,"Según el artículo 10.2 de la Carta Europea de Autonomía Local, ¿qué se establece sobre el derecho de las Entidades locales a integrarse en una asociación internacional de Entidades locales?",["Deben ser reconocidos por cada Estado tanto ese derecho como el de integrarse en una asociación para la protección y promoción de sus intereses comunes.","Pueden ser reconocidos por cada Estado tanto ese derecho como el de cooperar con las Entidades de otros Estados.","Deben ser reconocidos por cada Estado tanto ese derecho como el de cooperar con las Entidades de otros Estados.","Pueden ser reconocidos por cada Estado tanto ese derecho como el de integrarse en una asociación para la protección y promoción de sus intereses comunes."],0,"Art. 10.2: «El derecho de las Entidades locales de integrarse en una asociación para la protección y promoción de sus intereses comunes y el de integrarse en una asociación internacional de Entidades locales deben ser reconocidos por cada Estado.» Trampa: el reconocimiento es un deber (deben), no una facultad (b), d)); y el derecho que se reconoce junto al de asociación internacional es el de integrarse en una asociación para la protección y promoción de sus intereses comunes, no el de cooperar con Entidades de otros Estados, que es el art. 10.3 (b), c))."],[61,"Según el artículo 10.3 de la Carta Europea de Autonomía Local, ¿en qué condiciones pueden las Entidades locales cooperar con las Entidades de otros Estados?",["En las condiciones eventualmente previstas por la ley.","En las condiciones expresamente previstas por la ley.","En las condiciones expresamente previstas por los tratados internacionales.","En las condiciones eventualmente previstas por los tratados internacionales."],0,"Art. 10.3: «Las Entidades locales pueden, en las condiciones eventualmente previstas por la ley, cooperar con las Entidades de otros Estados.» Trampa: las condiciones son las eventualmente previstas, no las expresamente previstas (b), c)); y quien las prevé es la ley, no los tratados internacionales (c), d))."]]},{"id":"a3|Art. 11","label":"Art. 11","title":"Protección legal de la autonomía local","full":"Artículo 11. Protección legal de la autonomía local","q":[[62,"Según el artículo 11 de la Carta Europea de Autonomía Local, ¿qué se establece sobre la vía de recurso de las Entidades locales para la protección legal de su autonomía?",["Deben disponer de un recurso administrativo.","Pueden disponer, en la medida de lo posible, de una vía de recurso jurisdiccional.","Pueden disponer, en la medida de lo posible, de un recurso administrativo.","Deben disponer de una vía de recurso jurisdiccional."],3,"Art. 11: «Las Entidades locales deben disponer de una vía de recurso jurisdiccional (…).» Trampa: el recurso es jurisdiccional, no administrativo (a), c)); y es un deber sin matices, no una posibilidad «en la medida de lo posible» (b), c))."],[63,"Según el artículo 11 de la Carta Europea de Autonomía Local, además del respeto a los principios de autonomía local, ¿qué otro fin debe asegurar la vía de recurso de las Entidades locales?",["La suficiencia de sus recursos financieros.","La tutela de su patrimonio.","La integridad de sus límites territoriales.","El libre ejercicio de sus competencias."],3,"Art. 11: «(…) a fin de asegurar el libre ejercicio de sus competencias y el respeto a los principios de autonomía local consagrados en la Constitución o en la legislación interna.» Trampa: la suficiencia de recursos (a)) es materia del art. 9 y los límites territoriales (c)) del art. 5; ninguna es fin del recurso del art. 11, como tampoco la tutela del patrimonio (b))."],[64,"Según el artículo 11 de la Carta Europea de Autonomía Local, ¿dónde deben estar consagrados los principios de autonomía local cuyo respeto debe asegurar la vía de recurso de las Entidades locales?",["En la presente Carta.","En la Constitución o en la legislación interna.","En la Ley o en principios jurídicos fundamentales.","En la legislación interna y, en lo posible, en la Constitución."],1,"Art. 11: «(…) el respeto a los principios de autonomía local consagrados en la Constitución o en la legislación interna.» Trampa: la d) reproduce la fórmula del art. 2; la a) confunde con el art. 13, que habla de los principios «contenidos en la presente Carta»; la c) toma la fórmula del art. 7.3 («por Ley o por principios jurídicos fundamentales»)."]]}]},{"label":"Segunda parte — arts. 12 al 14","short":"Segunda parte","sub":"Disposiciones varias","arts":[{"id":"a4|Art. 12","label":"Art. 12","title":"Compromisos","full":"Artículo 12. Compromisos","q":[[65,"Según el artículo 12.1 de la Carta Europea de Autonomía Local, ¿por cuántos apartados de la primera parte se compromete a quedar vinculada cada parte contratante, y cuántos deben elegirse de la lista?",["Por veinte, al menos, de los que, al menos, diez deberán ser elegidos entre los apartados de la lista.","Por veinticinco, al menos, de los que, al menos, diez deberán ser elegidos entre los apartados de la lista.","Por veinticinco, al menos, de los que, al menos, doce deberán ser elegidos entre los apartados de la lista.","Por veinte, al menos, de los que, al menos, doce deberán ser elegidos entre los apartados de la lista."],0,"Art. 12.1: «Cada parte contratante se compromete a considerarse vinculada por veinte, al menos, de los apartados de la primera parte de la Carta de los que, al menos, diez deberán ser elegidos entre los apartados siguientes:» Trampa: veinte, no veinticinco (b), c)); diez de la lista, no doce (c), d)). Las cifras falsas son superiores a las reales, de modo que ningún mínimo falso lo cumple también la Carta."],[66,"Según el artículo 12.1 de la Carta Europea de Autonomía Local, ¿cuál de los siguientes preceptos de la primera parte figura en la lista de apartados que recoge?",["El artículo 6.1, sobre las estructuras administrativas internas.","El artículo 9.7, sobre las subvenciones concedidas a las Entidades locales.","El artículo 1, sobre el compromiso de las partes de considerarse vinculadas.","El artículo 2, sobre el fundamento constitucional y legal de la autonomía local."],3,"Art. 12.1, párrafo 2: «Artículo 2.» Trampa: ni el art. 1 (c)) ni los apartados del art. 6 (a)) ni el art. 9.7 (b)) figuran en la lista; del art. 9 solo figuran los apartados 1, 2 y 3."],[67,"Según el artículo 12.1 de la Carta Europea de Autonomía Local, ¿qué apartados del artículo 3 figuran en la lista de apartados que recoge?",["Ninguno de los apartados del artículo 3.","El apartado 2 del artículo 3, pero no el 1.","Los apartados 1 y 2 del artículo 3.","El apartado 1 del artículo 3, pero no el 2."],2,"Art. 12.1, párrafo 3: «Artículo 3, apartados 1 y 2.» Trampa: figuran los dos apartados del art. 3, no solo uno de ellos (b), d)); la a) es falsa."],[68,"Según el artículo 12.1 de la Carta Europea de Autonomía Local, ¿qué apartados del artículo 4 figuran en la lista de apartados que recoge?",["Los apartados 1, 4 y 6 del artículo 4.","Los apartados 1, 3 y 4 del artículo 4.","Los apartados 1, 2 y 3 del artículo 4.","Los apartados 1, 2 y 4 del artículo 4."],3,"Art. 12.1, párrafo 4: «Artículo 4, apartados 1, 2 y 4.» Trampa: no figuran el apartado 3 del art. 4 (b), c)) ni el 6 (a)); la c) omite además el apartado 4, y la b) y la a), el 2."],[69,"Según el artículo 12.1 de la Carta Europea de Autonomía Local, ¿cuál de estos preceptos forma parte de la lista de apartados que recoge?",["El artículo 4.5, sobre la delegación de poderes en las Entidades locales.","El artículo 9.5, sobre la protección de las Entidades financieramente más débiles.","El artículo 5, sobre la protección de los límites territoriales de las Entidades locales.","El artículo 6, sobre las estructuras y medios administrativos de las Entidades locales."],2,"Art. 12.1, párrafo 5: «Artículo 5.» Trampa: no figuran el art. 6, ninguno de cuyos apartados está en la lista (d)), el art. 4.5 (a)) ni el art. 9.5 (b))."],[70,"Según el artículo 12.1 de la Carta Europea de Autonomía Local, ¿qué apartados del artículo 7 figuran en la lista de apartados que recoge?",["Únicamente el apartado 1 del artículo 7.","Únicamente el apartado 3 del artículo 7.","Los apartados 2 y 3 del artículo 7.","Los apartados 1 y 2 del artículo 7."],0,"Art. 12.1, párrafo 6: «Artículo 7, apartado 1.» Trampa: del art. 7 solo figura el apartado 1; los apartados 2 y 3 no figuran (b), c), d))."],[71,"Según el artículo 12.1 de la Carta Europea de Autonomía Local, ¿qué apartados del artículo 8 figuran en la lista de apartados que recoge?",["Únicamente el apartado 2 del artículo 8.","Únicamente el apartado 1 del artículo 8.","Los apartados 1 y 3 del artículo 8.","Los apartados 2 y 3 del artículo 8."],0,"Art. 12.1, párrafo 7: «Artículo 8, apartado 2.» Trampa: del art. 8 solo figura el apartado 2; los apartados 1 y 3 no figuran (b), c), d))."],[72,"Según el artículo 12.1 de la Carta Europea de Autonomía Local, ¿qué apartados del artículo 9 figuran en la lista de apartados que recoge?",["Los apartados 1, 2 y 4 del artículo 9.","Los apartados 1, 5 y 6 del artículo 9.","Los apartados 1, 3 y 4 del artículo 9.","Los apartados 1, 2 y 3 del artículo 9."],3,"Art. 12.1, párrafo 8: «Artículo 9, apartados 1, 2 y 3.» Trampa: no figuran los apartados 4 (a), c)), 5 y 6 (b)) del art. 9; la a) omite además el apartado 3, la c) el 2 y la b) el 2 y el 3."],[73,"Según el artículo 12.1 de la Carta Europea de Autonomía Local, ¿qué apartados del artículo 10 figuran en la lista de apartados que recoge?",["Los apartados 1 y 3 del artículo 10.","Únicamente el apartado 1 del artículo 10.","Los apartados 2 y 3 del artículo 10.","Únicamente el apartado 2 del artículo 10."],1,"Art. 12.1, párrafo 9: «Artículo 10, apartado 1.» Trampa: del art. 10 solo figura el apartado 1; los apartados 2 y 3 no figuran (a), c), d))."],[74,"Según el artículo 12.1 de la Carta Europea de Autonomía Local, ¿cuál de estos preceptos aparece en la lista de apartados que recoge?",["El artículo 1, por el que las partes se comprometen a considerarse vinculadas.","El artículo 9.8, sobre el acceso al crédito de las Entidades locales.","El artículo 9.6, sobre la adjudicación de los recursos redistribuidos.","El artículo 11, sobre la protección legal de la autonomía local."],3,"Art. 12.1, párrafo 10: «Artículo 11.» Trampa: no figuran el art. 1 (a)), el art. 9.6 (c)) ni el art. 9.8 (b))."],[75,"Según el artículo 12.2 de la Carta Europea de Autonomía Local, ¿en qué momento debe cada Estado contratante notificar al Secretario general del Consejo de Europa los párrafos elegidos?",["Dentro del año siguiente a la firma.","En el momento de la firma.","En el momento de depositar los instrumentos de ratificación, aceptación o aprobación.","Dentro del trimestre siguiente a su entrada en vigor en lo que le concierne."],2,"Art. 12.2: «Cada Estado contratante en el momento de depositar los instrumentos de ratificación, aceptación o aprobación, notificará al Secretario general del Consejo de Europa los párrafos elegidos conforme a lo dispuesto en el párrafo uno del presente artículo.» Trampa: el momento es el del depósito, no el de la firma (a), b)); la Carta no prevé un plazo posterior a la entrada en vigor (d))."],[76,"Según el artículo 12.3 de la Carta Europea de Autonomía Local, ¿desde cuándo surten efectos los compromisos ulteriores por los que una parte contratante se declara vinculada por otros apartados?",["Desde el día primero del mes siguiente al término del trimestre posterior a la fecha de envío de la notificación al Secretario general.","Desde el día primero del mes siguiente al término del semestre posterior a la fecha de envío de la notificación al Secretario general.","Desde el día primero del mes siguiente al término del trimestre posterior a la fecha de recepción de la notificación por el Secretario general.","Desde el día primero del mes siguiente al término del semestre posterior a la fecha de recepción de la notificación por el Secretario general."],2,"Art. 12.3: «(…) surtirán los mismos efectos desde el día primero del mes siguiente al término del trimestre posterior a la fecha de recepción de la notificación por el Secretario general.» Trampa: trimestre, no semestre (b), d)); el cómputo parte de la recepción por el Secretario general, no del envío (a), b))."],[77,"Según el artículo 12.3 de la Carta Europea de Autonomía Local, ¿cómo serán considerados los compromisos ulteriores por los que una parte contratante se declara vinculada por otros apartados?",["Parte integrante de la Carta con respecto a todas las partes contratantes.","Un instrumento independiente de la ratificación, aceptación y aprobación de la parte que hace la notificación.","Parte integrante de la ratificación, aceptación y aprobación de la parte que hace la notificación.","Un instrumento independiente de la Carta con respecto a todas las partes contratantes."],2,"Art. 12.3: «Estos compromisos ulteriores serán considerados parte integrante de la ratificación, aceptación y aprobación de la parte que hace la notificación (…).» Trampa: se integran en la ratificación, aceptación y aprobación de la parte que notifica, no en la Carta respecto de todas las partes (a), d)); y no son un instrumento independiente (b), d))."]]},{"id":"a4|Art. 13","label":"Art. 13","title":"Entidades a las cuales se aplica la Carta","full":"Artículo 13. Entidades a las cuales se aplica la Carta","q":[[78,"Según el artículo 13 de la Carta Europea de Autonomía Local, ¿a qué Entidades se aplican, con carácter general, los principios de autonomía local contenidos en la Carta?",["A las categorías de Entidades locales que designe expresamente la parte contratante.","A las categorías de Entidades locales y a las asociaciones que designe expresamente la parte contratante.","A todas las categorías de Entidades locales y a sus asociaciones existentes en el territorio de la parte contratante.","A todas las categorías de Entidades locales existentes en el territorio de la parte contratante."],3,"Art. 13: «Los principios de autonomía local contenidos en la presente Carta se aplican a todas las categorías de Entidades locales existentes en el territorio de la parte contratante.» Trampa: los principios se aplican a las categorías de Entidades locales, no a sus asociaciones (b), c)); y la designación de categorías por la parte contratante sirve para limitar o excluir el campo de aplicación, no es la regla general (a), b))."],[79,"Según el artículo 13 de la Carta Europea de Autonomía Local, ¿en qué momento puede cada parte contratante designar las categorías de Entidades a las que quiere limitar el campo de aplicación de la Carta?",["En el momento de depositar los instrumentos de ratificación, aceptación o aprobación.","Dentro del año siguiente a la firma.","En el momento de la firma.","Dentro del trimestre siguiente a su entrada en vigor en lo que le concierne."],0,"Art. 13: «Sin embargo cada parte contratante puede, en el momento de depositar los instrumentos de ratificación, aceptación o aprobación de la presente Carta, designar las categorías de Entidades locales y regionales a las que quiere limitar el campo de aplicación o que quiere excluir del campo de aplicación de la presente Carta.» Trampa: el momento es el del depósito, no el de la firma (b), c)); la Carta no fija plazos posteriores (b), d))."],[80,"Según el artículo 13 de la Carta Europea de Autonomía Local, ¿cómo puede una parte contratante incluir otras categorías de Entidades locales o regionales en el campo de aplicación de la Carta?",["Por vía de comunicación posterior escrita al Secretario general del Consejo de Europa.","Por vía de declaración formulada en el momento de la firma, dirigida a los Estados miembros del Consejo.","Por vía de comunicación posterior escrita a los Estados miembros del Consejo.","Por vía de declaración formulada en el momento de la firma, dirigida al Secretario general del Consejo de Europa."],0,"Art. 13: «Puede igualmente incluir otras categorías de Entidades locales o regionales en el campo de aplicación de la Carta por vía de comunicación posterior escrita al Secretario general del Consejo de Europa.» Trampa: el destinatario es el Secretario general, no los Estados miembros (b), c)); y la inclusión se hace por comunicación posterior escrita, no por declaración en el momento de la firma (b), d))."]]},{"id":"a4|Art. 14","label":"Art. 14","title":"Comunicación de información","full":"Artículo 14. Comunicación de información","q":[[81,"Según el artículo 14 de la Carta Europea de Autonomía Local, ¿qué debe transmitir cada parte contratante y a quién?",["Un informe periódico de aplicación, al Secretario general del Consejo de Europa.","Toda la información apropiada, al Secretario general del Consejo de Europa.","Un informe periódico de aplicación, a los Estados miembros del Consejo de Europa.","Toda la información apropiada, a los Estados miembros del Consejo de Europa."],1,"Art. 14: «Cada parte contratante transmitirá al Secretario general del Consejo de Europa toda la información apropiada (…).» Trampa: el destinatario es el Secretario general, no los Estados miembros (c), d)); y se transmite toda la información apropiada, no un informe periódico (a), c))."],[82,"Según el artículo 14 de la Carta Europea de Autonomía Local, ¿a qué debe referirse la información que transmita cada parte contratante?",["A las disposiciones legislativas y otras medidas que hubiera tomado.","A las medidas adoptadas por sus Entidades locales en ejercicio de su autonomía.","A las disposiciones legislativas que hubiera aprobado, pero no a otras medidas.","A los apartados de la primera parte de la Carta que hubiera aceptado."],0,"Art. 14: «(…) toda la información apropiada relativa a las disposiciones legislativas y otras medidas que hubiera tomado (…).» Trampa: la c) excluye las otras medidas, que sí se incluyen; la b) se refiere a medidas de las Entidades locales y no de la parte contratante; la d) confunde con la notificación de apartados del art. 12."],[83,"Según el artículo 14 de la Carta Europea de Autonomía Local, ¿qué finalidad deben perseguir las actuaciones de cada parte contratante sobre las que versa la información que transmite?",["Reforzar la autonomía financiera.","Extender la Carta a otros territorios.","Cumplir las directrices del Consejo.","Adaptarse a los términos de esta Carta."],3,"Art. 14: «(…) disposiciones legislativas y otras medidas que hubiera tomado con el fin de adaptarse a los términos de esta Carta.» Trampa: la extensión a otros territorios (b)) es materia del art. 16; la Carta no menciona directrices del Consejo de Europa (c)); la a) no es la finalidad que expresa el art. 14."]]}]},{"label":"Tercera parte — arts. 15 al 18","short":"Tercera parte","sub":"","arts":[{"id":"a5|Art. 15","label":"Art. 15","title":"Firma, ratificación y entrada en vigor","full":"Artículo 15. Firma, ratificación y entrada en vigor","q":[[84,"Según los artículos 15 y 16 de la Carta Europea de Autonomía Local, señale la opción INCORRECTA sobre la firma de la Carta y su aplicación territorial.",["En cualquier momento posterior, por declaración dirigida al Secretario general del Consejo de Europa, cada Estado podrá extender la aplicación de la presente Carta a cualquier otro territorio que se designe en dicha declaración.","La presente Carta está abierta a la firma de los Estados miembros del Consejo de Europa. Será ratificada, aceptada o aprobada.","Los documentos de ratificación, aceptación o aprobación serán presentados ante cada uno de los Estados miembros del Consejo de Europa.","Toda declaración hecha en virtud de los dos párrafos anteriores podrá ser retirada en lo que concierne a todos los territorios designados en esta declaración por notificación al Secretario general."],2,"Art. 15.1: «Los documentos de ratificación, aceptación o aprobación serán presentados ante el Secretario general del Consejo de Europa.» Trampa: la c) sustituye al Secretario general por cada uno de los Estados miembros. Las demás son literales: b), art. 15.1; a), art. 16.2; d), art. 16.3."],[85,"Según el artículo 15.2 de la Carta Europea de Autonomía Local, ¿cuándo entrará en vigor la Carta con carácter general?",["El día 1 del mes siguiente al semestre posterior a la fecha en que cuatro Estados miembros del Consejo de Europa hayan expresado su consentimiento de quedar vinculados.","El día 1 del mes siguiente al trimestre posterior a la fecha en que tres Estados miembros del Consejo de Europa hayan expresado su consentimiento de quedar vinculados.","El día 1 del mes siguiente al trimestre posterior a la fecha en que cuatro Estados miembros del Consejo de Europa hayan expresado su consentimiento de quedar vinculados.","El día 1 del mes siguiente al semestre posterior a la fecha en que tres Estados miembros del Consejo de Europa hayan expresado su consentimiento de quedar vinculados."],2,"Art. 15.2: «La presente Carta entrará en vigor el día 1 del mes siguiente al trimestre posterior a la fecha en que cuatro Estados miembros del Consejo de Europa hayan expresado su consentimiento de quedar vinculados por la Carta, conforme a lo dispuesto en el apartado anterior.» Trampa: cuatro Estados, no tres (b), d)); trimestre, no semestre (a), d))."],[86,"Según el artículo 15.3 de la Carta Europea de Autonomía Local, ¿cuándo entrará en vigor la Carta para un Estado miembro que haya expresado ulteriormente su consentimiento de quedar vinculado?",["El día 1 del mes siguiente al trimestre posterior a la fecha del deposito del instrumento de ratificación, de aceptación o de aprobación.","El día 1 del mes siguiente al semestre posterior a la fecha de la firma de la Carta por ese Estado.","El día 1 del mes siguiente al semestre posterior a la fecha del deposito del instrumento de ratificación, de aceptación o de aprobación.","El día 1 del mes siguiente al trimestre posterior a la fecha de la firma de la Carta por ese Estado."],0,"Art. 15.3: «Respecto de cualquier otro Estado miembro que haya expresado ulteriormente su consentimiento de quedar vinculado por la Carta, ésta entrará en vigor el día 1 del mes siguiente al trimestre posterior a la fecha del deposito del instrumento de ratificación, de aceptación o de aprobación.» Trampa: trimestre, no semestre (b), c)); el cómputo parte del depósito del instrumento, no de la firma (b), d))."]]},{"id":"a5|Art. 16","label":"Art. 16","title":"Cláusula territorial","full":"Artículo 16. Cláusula territorial","q":[[87,"Según el artículo 16.1 de la Carta Europea de Autonomía Local, ¿qué se establece sobre la designación por cada Estado del territorio o territorios a los que se aplicará la Carta?",["Podrá hacerlo en el momento del depósito de su instrumento de ratificación, aceptación, aprobación o adhesión, y no en el de la firma.","Podrá hacerlo en el momento de la firma o en el momento del depósito de su instrumento de ratificación, aceptación, aprobación o adhesión.","Deberá hacerlo en el momento de la firma o en el momento del depósito de su instrumento de ratificación, aceptación, aprobación o adhesión.","Deberá hacerlo en el momento del depósito de su instrumento de ratificación, aceptación, aprobación o adhesión, y no en el de la firma."],1,"Art. 16.1: «Todo Estado podrá, en el momento de la firma o en el momento del depósito de su instrumento de ratificación, aceptación, aprobación o adhesión, designar el o los territorios a los que se aplicará la presente Carta.» Trampa: es una facultad (podrá), no un deber (c), d)); y cabe tanto en la firma como en el depósito (a), d))."],[88,"Según el artículo 16.2 de la Carta Europea de Autonomía Local, ¿cuándo entrará en vigor la Carta respecto de un territorio al que un Estado extienda posteriormente su aplicación?",["El día 1 del mes siguiente al trimestre posterior a la fecha en que el Estado haya formulado la declaración.","El día 1 del mes siguiente al semestre posterior a la fecha en que el Estado haya formulado la declaración.","El día 1 del mes siguiente al trimestre posterior a la fecha de la recepción de la declaración por el Secretario general.","El día 1 del mes siguiente al semestre posterior a la fecha de la recepción de la declaración por el Secretario general."],2,"Art. 16.2: «Con respecto a este territorio, la Carta entrará en vigor el día 1 del mes siguiente al trimestre posterior a la fecha de la recepción de la declaración por el Secretario general.» Trampa: trimestre, no semestre (b), d)), que es el plazo de la retirada del art. 16.3; el cómputo parte de la recepción por el Secretario general (a), b))."],[89,"Según el artículo 16.3 de la Carta Europea de Autonomía Local, ¿cuándo tendrá efecto la retirada de una declaración relativa a los territorios a los que se aplica la Carta?",["El día 1 del mes siguiente al semestre posterior a la fecha de recepción de la notificación por el Secretario general.","El día 1 del mes siguiente al semestre posterior a la fecha en que el Estado haya formulado la notificación.","El día 1 del mes siguiente al trimestre posterior a la fecha en que el Estado haya formulado la notificación.","El día 1 del mes siguiente al trimestre posterior a la fecha de recepción de la notificación por el Secretario general."],0,"Art. 16.3: «Tal retirada tendrá efecto el día 1 del mes siguiente al semestre posterior a la fecha de recepción de la notificación por el Secretario general.» Trampa: para la retirada el plazo es un semestre, no un trimestre (c), d)), a diferencia de la extensión del art. 16.2; el cómputo parte de la recepción (b), c))."]]},{"id":"a5|Art. 17","label":"Art. 17","title":"Denuncia","full":"Artículo 17. Denuncia","q":[[90,"Según el artículo 17.1 de la Carta Europea de Autonomía Local, ¿con qué anticipación y a quién debe notificarse la denuncia de la Carta por una parte contratante?",["Con una anticipación de seis meses, a las demás partes contratantes.","Con una anticipación de tres meses, a las demás partes contratantes.","Con una anticipación de seis meses, al Secretario general del Consejo de Europa.","Con una anticipación de tres meses, al Secretario general del Consejo de Europa."],2,"Art. 17.1: «Será notificado con una anticipación de seis meses al Secretario general del Consejo de Europa.» Trampa: seis meses, no tres (b), d)); y el destinatario es el Secretario general, no las demás partes contratantes (a), b))."],[91,"Según el artículo 17.1 de la Carta Europea de Autonomía Local, ¿cuántas partes contratantes deben quedar, como mínimo, para que la denuncia de una de ellas no afecte a la validez de la Carta?",["Cuatro partes contratantes, incluida la que denuncia.","Tres partes contratantes, incluida la que denuncia.","Tres partes contratantes, sin contar la que denuncia.","Cuatro partes contratantes, sin contar la que denuncia."],3,"Art. 17.1: «Esta denuncia no afecta a la validez de la Carta con respecto a las otras partes contratantes, siempre que el número de aquéllas no sea nunca inferior a cuatro.» Trampa: el mínimo es cuatro, no tres (b), c)), el mismo número de Estados que exige el art. 15.2 para la entrada en vigor; y se cuentan las otras partes contratantes, es decir, sin la que denuncia (a), b))."],[92,"Según los artículos 12 y 17 de la Carta Europea de Autonomía Local, señale la opción INCORRECTA sobre los compromisos de las partes contratantes.",["Cada parte contratante puede, según las disposiciones enunciadas en el apartado anterior, denunciar cualquier apartado de la primera parte de la Carta que haya aceptado, siempre que el número y la categoría de los apartados a los cuales esta parte contratante está obligada permanezcan conformes a las disposiciones del artículo 12 apartado 1.","Cada parte contratante podrá, en cualquier momento posterior, declarar por notificación dirigida al Secretario general que se considera vinculada por cualquier otro apartado que figure en esta Carta, que no hubiese todavía aceptado conforme a las disposiciones del apartado uno del presente artículo.","Cada parte contratante que, como consecuencia de la denuncia de un apartado, no se ajuste a las disposiciones del artículo 12, apartado 1, será considerada como si no hubiese denunciado ese apartado.","Ninguna parte contratante puede denunciar la presente Carta antes de que finalice un período de cinco años desde la fecha en la cual la Carta entró en vigor en lo que la concierne."],2,"Art. 17.2: «Cada parte contratante que, como consecuencia de la denuncia de un apartado, no se ajuste a las disposiciones del artículo 12, apartado 1, será considerada como si hubiese denunciado igualmente la Carta en sí misma.» Trampa: la c) cambia la consecuencia: no se tiene por no hecha la denuncia del apartado, sino que se considera denunciada la Carta en sí misma. Las demás son literales: d), art. 17.1; a), art. 17.2; b), art. 12.3."]]},{"id":"a5|Art. 18","label":"Art. 18","title":"Notificación","full":"Artículo 18. Notificación","q":[[93,"Según el artículo 18 de la Carta Europea de Autonomía Local, ¿quién notificará los actos que en él se enumeran y a quién?",["El Secretario general del Consejo de Europa, a los Estados miembros del Consejo.","Cada parte contratante, al Comité de Ministros del Consejo de Europa.","Cada parte contratante, a los Estados miembros del Consejo.","El Secretario general del Consejo de Europa, al Comité de Ministros del Consejo de Europa."],0,"Art. 18: «El Secretario general del Consejo de Europa notificará a los Estados miembros del Consejo:» Trampa: quien notifica es el Secretario general, no cada parte contratante (b), c)); y los destinatarios son los Estados miembros del Consejo, no el Comité de Ministros (b), d)), órgano que la Carta no menciona."],[94,"Según el artículo 18.a) de la Carta Europea de Autonomía Local, ¿quién notificará cualquier firma de la Carta y a quién?",["Cada signatario, a los Estados miembros del Consejo.","El Secretario general del Consejo de Europa, a los Estados miembros del Consejo.","El Secretario general del Consejo de Europa, al Comité de Ministros del Consejo de Europa.","Cada signatario, al Comité de Ministros del Consejo de Europa."],1,"Art. 18.a: «Cualquier firma.» En relación con el encabezado del art. 18: «El Secretario general del Consejo de Europa notificará a los Estados miembros del Consejo:» Trampa: notifica la firma el Secretario general, no cada signatario (a), d)); y a los Estados miembros del Consejo, no al Comité de Ministros (c), d)). Mismas opciones que la pregunta 2044, porque la letra a) solo se entiende con el encabezado."],[95,"Según el artículo 18.b) de la Carta Europea de Autonomía Local, ¿quién notificará el depósito de cualquier instrumento de ratificación, aceptación y aprobación, y a quién?",["El Estado que deposite el instrumento, al Comité de Ministros del Consejo de Europa.","El Estado que deposite el instrumento, a los Estados miembros del Consejo.","El Secretario general del Consejo de Europa, al Comité de Ministros del Consejo de Europa.","El Secretario general del Consejo de Europa, a los Estados miembros del Consejo."],3,"Art. 18.b: «El depósito de cualquier instrumento de ratificación, aceptación y aprobación.» En relación con el encabezado del art. 18: «El Secretario general del Consejo de Europa notificará a los Estados miembros del Consejo:» Trampa: notifica el depósito el Secretario general, no el Estado que deposita (a), b)); y a los Estados miembros del Consejo, no al Comité de Ministros (a), c)). Mismo esquema que las preguntas 2044 y 2045."],[96,"Según el artículo 18.c) de la Carta Europea de Autonomía Local, ¿qué fechas de entrada en vigor de la Carta deben notificarse?",["La fecha de entrada en vigor de la presente Carta, de conformidad con su artículo 13.","Cualquier fecha de entrada en vigor de la presente Carta, de conformidad con su artículo 15.","Cualquier fecha de entrada en vigor de la presente Carta, de conformidad con su artículo 12.","La fecha de entrada en vigor de la presente Carta, de conformidad con su artículo 17."],1,"Art. 18.c: «Cualquier fecha de entrada en vigor de la presente Carta, de conformidad con su artículo 15.» Trampa: la remisión es al art. 15, no a los arts. 12 (c)), 17 (d)) o 13 (a)), que no fijan la entrada en vigor de la Carta; y se notifica cualquier fecha, no una sola (a), d))."],[97,"Según el artículo 18.d) de la Carta Europea de Autonomía Local, ¿qué notificaciones recibidas, relativas a los compromisos de las partes contratantes, deben notificarse a su vez?",["Cualquier notificación recibida en aplicación de las disposiciones del artículo 15, apartado 2.","Cualquier notificación recibida en aplicación de las disposiciones del artículo 12, apartados 1 y 3.","Cualquier notificación recibida en aplicación de las disposiciones del artículo 12, apartados 1 y 2.","Cualquier notificación recibida en aplicación de las disposiciones del artículo 12, apartados 2 y 3."],3,"Art. 18.d: «Cualquier notificación recibida en aplicación de las disposiciones del artículo 12, apartados 2 y 3.» Trampa: la letra d) cita los apartados 2 y 3 del art. 12, no el apartado 1, que no prevé notificación alguna (b), c)); la a) remite al art. 15.2, que regula la entrada en vigor y tampoco prevé notificaciones."],[98,"Según el artículo 18.e) de la Carta Europea de Autonomía Local, ¿qué notificaciones recibidas, relativas a las categorías de Entidades a las que se aplica la Carta, deben notificarse a su vez?",["Cualquier notificación recibida en aplicación de las disposiciones del artículo 12, apartado 1.","Cualquier notificación recibida en aplicación de las disposiciones del artículo 15.","Cualquier notificación recibida en aplicación de las disposiciones del artículo 13.","Cualquier notificación recibida en aplicación de las disposiciones del artículo 3."],2,"Art. 18.e: «Cualquier notificación recibida en aplicación de las disposiciones del artículo 13.» Trampa: las categorías de Entidades a las que se aplica la Carta se regulan en el art. 13; el art. 15 (b)) regula la firma, la ratificación y la entrada en vigor, el art. 12.1 (a)) el número de apartados por los que se vincula cada parte y el art. 3 (d)) el concepto de la autonomía local, y ninguno prevé notificaciones."],[99,"Según el artículo 18.f) de la Carta Europea de Autonomía Local, ¿qué otros actos, notificaciones o comunicaciones deben notificarse, además de los ya enumerados?",["Cualquier otro acto, notificación o comunicación relativos al Consejo de Europa.","Cualquier otro acto, notificación o comunicación relativos a la autonomía local.","Cualquier otro acto, notificación o comunicación relativos a las Entidades locales.","Cualquier otro acto, notificación o comunicación relativos a la presente Carta."],3,"Art. 18.f: «Cualquier otro acto, notificación o comunicación relativos a la presente Carta.» Trampa: la cláusula se refiere a lo relativo a la presente Carta, no a todo lo relativo a la autonomía local (b)), al Consejo de Europa (a)) o a las Entidades locales (c))."]]}]}]}</script>
+<script>
+(function(){
+"use strict";
+var LAW = JSON.parse(document.getElementById('law-data').textContent);
+var STORE = 'test_ceal_';
+var LETTERS = ['a','b','c','d'];
+var TIME = 60;
+
+/* ---------- storage (seguro) ---------- */
+function sget(k, d){ try{ var v = localStorage.getItem(STORE+k); return v===null?d:JSON.parse(v);}catch(e){ return d; } }
+function sset(k, v){ try{ localStorage.setItem(STORE+k, JSON.stringify(v)); }catch(e){} }
+
+var settings = Object.assign({penalty:false, timer:false, justif:true}, sget('settings', {}));
+var mastered = sget('mastered', {});   // artId -> true
+
+/* ---------- índice ---------- */
+var artById = {};
+LAW.blocks.forEach(function(b, bi){
+  b.arts.forEach(function(a){ a.bi = bi; artById[a.id] = a; });
+});
+
+/* ---------- utilidades ---------- */
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt!=null) e.textContent = txt; return e; }
+function shuffle(arr){ for(var i=arr.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; } return arr; }
+function fmt(n){ return (Math.round(n*100)/100).toFixed(2).replace('.', ','); }
+var toastT;
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove('show');}, 2200); }
+
+/* Barajado que evita dos preguntas seguidas del mismo artículo */
+function spreadShuffle(items){
+  var groups = {};
+  items.forEach(function(it){ (groups[it.art] = groups[it.art] || []).push(it); });
+  var keys = Object.keys(groups);
+  keys.forEach(function(k){ shuffle(groups[k]); });
+  var out = [], last = null, remaining = items.length;
+  while(remaining > 0){
+    var cands = keys.filter(function(k){ return groups[k].length && k !== last; });
+    var pick;
+    if(!cands.length){ pick = last; }
+    else {
+      // si un artículo acumula más de la mitad de lo que queda, va primero para no quedar pegado al final
+      var forced = cands.filter(function(k){ return groups[k].length > (remaining - groups[k].length) ; });
+      if(forced.length){ pick = forced[0]; }
+      else {
+        var tot = 0; cands.forEach(function(k){ tot += groups[k].length; });
+        var r = Math.random()*tot;
+        for(var i=0;i<cands.length;i++){ r -= groups[cands[i]].length; if(r < 0){ pick = cands[i]; break; } }
+        if(pick === undefined) pick = cands[cands.length-1];
+      }
+    }
+    out.push(groups[pick].pop()); last = pick; remaining--;
+  }
+  return out;
+}
+
+/* ---------- panel lateral ---------- */
+function renderSidebar(){
+  var list = $('sb-list'); list.innerHTML = '';
+  LAW.blocks.forEach(function(b, bi){
+    var wrap = el('div', 'blk'); wrap.dataset.bi = bi;
+    if(state.openBlock === bi) wrap.classList.add('open');
+    var h = el('button', 'blk-h');
+    h.appendChild(el('span', 'chev', '▶'));
+    var bt = el('span', 'bt');
+    bt.appendChild(el('div', 'bl', b.label));
+    if(b.sub) bt.appendChild(el('div', 'bs', b.sub));
+    h.appendChild(bt);
+    var active = activeQuestions(b).length;
+    h.appendChild(el('span', 'badge', String(active)));
+    h.onclick = function(){
+      state.openBlock = (state.openBlock === bi) ? null : bi;
+      renderSidebar();
+    };
+    wrap.appendChild(h);
+
+    var body = el('div', 'blk-body');
+    var all = el('button', 'row all');
+    all.appendChild(el('span', 'rl', '▶ Todo el título'));
+    all.appendChild(el('span', 'cnt', String(active)));
+    all.onclick = function(){ startBlock(bi); closeSidebar(); };
+    body.appendChild(all);
+
+    b.arts.forEach(function(a){
+      var r = el('button', 'row');
+      if(mastered[a.id]) r.classList.add('mastered');
+      if(state.scope && state.scope.type==='art' && state.scope.id===a.id) r.classList.add('cur');
+      r.appendChild(el('span', 'dot'));
+      var rl = el('span', 'rl');
+      var bb = el('b', null, a.label); rl.appendChild(bb);
+      if(a.title) rl.appendChild(document.createTextNode(' · ' + a.title));
+      r.appendChild(rl);
+      r.title = a.full;
+      r.appendChild(el('span', 'cnt', String(a.q.length)));
+      r.onclick = function(){ startArt(a.id); closeSidebar(); };
+      body.appendChild(r);
+    });
+    wrap.appendChild(body);
+    list.appendChild(wrap);
+  });
+}
+function activeQuestions(b){
+  var out = [];
+  b.arts.forEach(function(a){ if(!mastered[a.id]) a.q.forEach(function(q){ out.push({q:q, art:a.id}); }); });
+  return out;
+}
+function openSidebar(){ $('sidebar').classList.add('open'); $('overlay').classList.add('show'); }
+function closeSidebar(){ $('sidebar').classList.remove('open'); $('overlay').classList.remove('show'); }
+
+/* ---------- estado del test ---------- */
+var state = { openBlock:null, scope:null, queue:[], idx:0, view:0, ok:0, ko:0, sk:0, answered:false, results:[], timer:null, left:TIME };
+
+function startBlock(bi){
+  var b = LAW.blocks[bi];
+  var items = activeQuestions(b);
+  if(!items.length){ toast('Todos los artículos de este título están marcados como dominados.'); return; }
+  begin({type:'block', bi:bi, label:b.label}, spreadShuffle(items));
+}
+function startArt(id){
+  var a = artById[id];
+  var items = a.q.map(function(q){ return {q:q, art:a.id}; });
+  if(mastered[id]) toast('Artículo dominado: lo practicas igualmente (no entra en «Todo el título»).');
+  begin({type:'art', id:id, bi:a.bi, label:LAW.blocks[a.bi].short + ' · ' + a.label}, shuffle(items));
+}
+function startSim(){
+  var items = [];
+  LAW.blocks.forEach(function(b){ items = items.concat(activeQuestions(b)); });
+  items = shuffle(items).slice(0, 50);
+  begin({type:'sim', label:'Simulacro aleatorio · 50 preguntas'}, spreadShuffle(items));
+}
+function begin(scope, items){
+  state.scope = scope; state.queue = items; state.idx = 0; state.view = 0;
+  state.ok = state.ko = state.sk = 0; state.results = [];
+  state.openBlock = scope.bi != null ? scope.bi : state.openBlock;
+  $('tb-title').textContent = scope.label;
+  renderSidebar();
+  show('quiz');
+  renderQuestion();
+}
+
+function show(name){
+  ['welcome','quiz','results'].forEach(function(s){ $(s).classList.toggle('show', s===name); });
+  $('actionbar').classList.toggle('show', name==='quiz');
+  $('content').scrollTop = 0;
+}
+
+/* ---------- pregunta ---------- */
+function current(){ return state.queue[state.view]; }
+function setJustif(on){
+  var j = $('justif'), q = current().q, b = $('btn-justif');
+  if(on){ j.innerHTML = ''; j.appendChild(el('strong', null, 'Respuesta ' + LETTERS[q[3]] + ') — ')); j.appendChild(document.createTextNode(q[4])); j.className = 'show'; b.textContent = '🙈 Ocultar justificación'; }
+  else { j.className = ''; j.innerHTML = ''; b.textContent = '💬 Ver justificación'; }
+  b.style.display = 'inline-block';
+}
+function resultAt(k){ for(var i=state.results.length-1;i>=0;i--){ if(state.results[i].pos===k) return state.results[i]; } return null; }
+function renderQuestion(){
+  state.view = state.idx;
+  var it = current(); var q = it.q; var a = artById[it.art];
+  state.answered = false; state.view = state.idx; $('review-note').className = '';
+  $('q-counter').textContent = 'Pregunta ' + (state.idx+1) + ' de ' + state.queue.length;
+  $('q-art').textContent = a.label + (a.title ? ' · ' + a.title : '');
+  $('progress').firstChild.style.width = (state.idx / state.queue.length * 100) + '%';
+  var qt = $('q-text'); qt.innerHTML = '';
+  qt.appendChild(el('span', 'qn', q[0] + '.'));
+  qt.appendChild(document.createTextNode(q[1]));
+  var box = $('options'); box.innerHTML = '';
+  q[2].forEach(function(txt, i){
+    var b = el('button', 'opt');
+    b.appendChild(el('span', 'lt', LETTERS[i]));
+    b.appendChild(el('span', null, txt));
+    b.onclick = function(){ answer(i); };
+    box.appendChild(b);
+  });
+  $('verdict').className = ''; $('verdict').textContent = '';
+  $('justif').className = ''; $('justif').textContent = ''; $('btn-justif').style.display = 'none';
+  updateMasterBtn();
+  $('btn-next').textContent = state.idx === state.queue.length-1 ? 'Ver resultados →' : 'Siguiente →';
+  $('btn-prev').disabled = state.idx === 0;
+  $('content').scrollTop = 0;
+  startTimer();
+}
+/* ---------- volver a preguntas anteriores (solo lectura) ---------- */
+function showAt(k){
+  state.view = k; var it = state.queue[k]; var q = it.q; var a = artById[it.art]; var live = (k === state.idx);
+  var r = resultAt(k);
+  $('review-note').className = live ? '' : 'show';
+  $('q-counter').textContent = 'Pregunta ' + (k+1) + ' de ' + state.queue.length + (live ? '' : ' · ya contestada');
+  $('q-art').textContent = a.label + (a.title ? ' · ' + a.title : '');
+  var qt = $('q-text'); qt.innerHTML = '';
+  qt.appendChild(el('span', 'qn', q[0] + '.')); qt.appendChild(document.createTextNode(q[1]));
+  var box = $('options'); box.innerHTML = '';
+  q[2].forEach(function(txt, i){
+    var b = el('button', 'opt'); b.appendChild(el('span', 'lt', LETTERS[i])); b.appendChild(el('span', null, txt));
+    if(r){ b.disabled = true; if(i===q[3]) b.classList.add('correct'); else if(i===r.chosen) b.classList.add('wrong'); else b.classList.add('dim'); }
+    else b.onclick = function(){ answer(i); };
+    box.appendChild(b);
+  });
+  var v = $('verdict'), j = $('justif'); v.className = ''; v.textContent = ''; j.className = ''; j.innerHTML = '';
+  if(r){
+    if(r.res==='ok'){ v.textContent='✅ La acertaste'; v.className='show ok'; }
+    else if(r.res==='ko'){ v.textContent='❌ La fallaste · la correcta es la ' + LETTERS[q[3]] + ')'; v.className='show ko'; }
+    else { v.textContent='⏭ Omitida · la correcta es la ' + LETTERS[q[3]] + ')'; v.className='show sk'; }
+    setJustif(!!settings.justif);
+  } else $('btn-justif').style.display = 'none';
+  updateMasterBtn();
+  $('btn-prev').disabled = k === 0;
+  $('btn-next').textContent = (live && state.idx === state.queue.length-1) ? 'Ver resultados →' : 'Siguiente →';
+  $('content').scrollTop = 0;
+  if(live && !state.answered) resumeTimer();
+}
+function prev(){
+  if(state.view === 0) return;
+  if(state.view === state.idx) stopTimer();
+  showAt(state.view - 1);
+}
+
+function answer(i){
+  if(state.answered || state.view !== state.idx) return;
+  var it = current(); var q = it.q; var c = q[3];
+  state.answered = true; stopTimer();
+  var res = (i === c) ? 'ok' : 'ko';
+  if(res==='ok') state.ok++; else state.ko++;
+  state.results.push({item:it, res:res, chosen:i, pos:state.idx});
+  reveal(i, res);
+}
+function omit(reason){
+  var it = current();
+  state.answered = true; stopTimer(); state.sk++;
+  state.results.push({item:it, res:'sk', chosen:null, pos:state.idx});
+  if(reason === 'time') reveal(null, 'time');
+}
+function reveal(chosen, res){
+  var c = current().q[3];
+  var btns = $('options').children;
+  for(var k=0;k<btns.length;k++){
+    btns[k].disabled = true;
+    if(k===c) btns[k].classList.add('correct');
+    else if(k===chosen) btns[k].classList.add('wrong');
+    else btns[k].classList.add('dim');
+  }
+  var v = $('verdict');
+  if(res==='ok'){ v.textContent='✅ ¡Correcto!'; v.className='show ok'; }
+  else if(res==='ko'){ v.textContent='❌ Incorrecto · la correcta es la ' + LETTERS[c] + ')'; v.className='show ko'; }
+  else { v.textContent='⏱ Tiempo agotado · cuenta como omitida · la correcta es la ' + LETTERS[c] + ')'; v.className='show sk'; }
+  setJustif(!!settings.justif);
+  updateScore();
+}
+function next(){
+  if(state.view < state.idx){ showAt(state.view + 1); return; }
+  if(!state.answered) omit('skip');
+  else updateScore();
+  if(state.idx >= state.queue.length-1){ finish(); return; }
+  state.idx++;
+  // saltar preguntas de artículos marcados como dominados durante el test (salvo test de un solo artículo)
+  if(state.scope.type !== 'art'){
+    while(state.idx < state.queue.length && mastered[state.queue[state.idx].art]){
+      state.queue.splice(state.idx, 1);
+    }
+    if(state.idx >= state.queue.length){ finish(); return; }
+  }
+  renderQuestion();
+}
+
+/* ---------- puntuación ---------- */
+function grade(ok, ko, sk){
+  var total = ok + ko + sk;
+  if(!total) return null;
+  var net = ok - (settings.penalty ? ko/3 : 0);
+  return Math.max(0, net) / total * 10;
+}
+function updateScore(){
+  $('sc-ok').textContent = state.ok;
+  $('sc-ko').textContent = state.ko;
+  var g = grade(state.ok, state.ko, state.sk);
+  $('sc-nota').textContent = g===null ? '—' : fmt(g);
+}
+
+/* ---------- cronómetro ---------- */
+function startTimer(){
+  stopTimer();
+  var pill = $('timer-pill');
+  pill.classList.toggle('on', !!settings.timer);
+  if(!settings.timer) return;
+  state.left = TIME; drawTimer();
+  state.timer = setInterval(function(){
+    state.left--; drawTimer();
+    if(state.left <= 0){ stopTimer(); if(!state.answered) omit('time'); }
+  }, 1000);
+}
+function resumeTimer(){
+  stopTimer(); var pill = $('timer-pill'); pill.classList.toggle('on', !!settings.timer);
+  if(!settings.timer) return;
+  drawTimer();
+  state.timer = setInterval(function(){
+    state.left--; drawTimer();
+    if(state.left <= 0){ stopTimer(); if(!state.answered && state.view === state.idx) omit('time'); }
+  }, 1000);
+}
+function stopTimer(){ if(state.timer){ clearInterval(state.timer); state.timer = null; } }
+function drawTimer(){
+  var s = Math.max(0, state.left);
+  $('sc-timer').textContent = Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  $('timer-pill').classList.toggle('warn', s <= 15);
+}
+
+/* ---------- dominados ---------- */
+function updateMasterBtn(){
+  var id = current().art; var a = artById[id]; var b = $('btn-master');
+  if(mastered[id]){ b.textContent = '✔ ' + a.label + ' dominado · desmarcar'; b.classList.add('on'); }
+  else { b.textContent = '⭐ Marcar artículo como dominado'; b.classList.remove('on'); }
+}
+function toggleMastered(){
+  var id = current().art; var a = artById[id];
+  if(mastered[id]){ delete mastered[id]; toast(a.label + ' vuelve a entrar en los tests.'); }
+  else { mastered[id] = true; toast('⭐ ' + a.label + ' marcado como dominado: queda excluido de «Todo el título».'); }
+  sset('mastered', mastered);
+  updateMasterBtn(); renderSidebar();
+}
+
+/* ---------- resultados ---------- */
+function finish(){
+  state.view = state.idx; $('review-note').className = '';
+  stopTimer(); $('timer-pill').classList.remove('on');
+  if(!state.answered && state.queue.length) omit('skip');
+  var seen = state.ok + state.ko + state.sk;
+  var notSeen = state.queue.length - seen;
+  var g = grade(state.ok, state.ko, state.sk);
+  $('r-scope').textContent = state.scope.label;
+  var gr = $('r-grade');
+  gr.textContent = g===null ? '—' : fmt(g);
+  gr.className = 'grade ' + (g!==null && g>=5 ? 'pass' : 'fail');
+  $('r-ok').textContent = state.ok; $('r-ko').textContent = state.ko; $('r-sk').textContent = state.sk;
+  var meta = 'Preguntas realizadas: <b>' + seen + '</b>';
+  if(notSeen > 0) meta += ' · sin llegar a ver: <b>' + notSeen + '</b> (no computan)';
+  meta += '<br>Penalización: <b>' + (settings.penalty ? 'sí (3 fallos = −1 acierto)' : 'no') + '</b>';
+  if(settings.penalty && state.ko) meta += ' · aciertos netos: <b>' + fmt(Math.max(0, state.ok - state.ko/3)) + '</b>';
+  $('r-meta').innerHTML = meta;
+  $('btn-repeat-ko').style.display = state.ko ? '' : 'none';
+  $('progress').firstChild.style.width = '100%';
+  show('results');
+}
+function repeat(onlyKo){
+  if(onlyKo){
+    var items = state.results.filter(function(r){ return r.res==='ko'; }).map(function(r){ return r.item; });
+    if(!items.length) return;
+    begin({type:'retry', bi:state.scope.bi, label:'Repaso de falladas · ' + state.scope.label.replace(/^Repaso de falladas · /,'')}, spreadShuffle(items));
+    return;
+  }
+  var s = state.scope;
+  if(s.type==='block') startBlock(s.bi);
+  else if(s.type==='art') startArt(s.id);
+  else if(s.type==='sim') startSim();
+  else begin(s, spreadShuffle(state.queue.slice()));
+}
+function goHome(){
+  stopTimer(); state.scope = null;
+  $('tb-title').textContent = 'Carta Europea de Autonomía Local';
+  state.ok = state.ko = state.sk = 0; updateScore();
+  $('timer-pill').classList.remove('on');
+  renderSidebar(); show('welcome');
+}
+
+/* ---------- ajustes ---------- */
+function drawSettings(){
+  ['penalty','timer','justif'].forEach(function(k){ $('tog-'+k).classList.toggle('on', !!settings[k]); });
+}
+function toggleSetting(k){
+  settings[k] = !settings[k]; sset('settings', settings); drawSettings();
+  if(k==='penalty') updateScore();
+  if(k==='justif' && $('quiz').classList.contains('show') && state.view < state.idx){ showAt(state.view); return; }
+  if(k==='timer' && $('quiz').classList.contains('show')){
+    if(settings.timer && !state.answered && state.view === state.idx) startTimer();
+    else { stopTimer(); $('timer-pill').classList.toggle('on', !!settings.timer); }
+  }
+  if(k==='justif' && state.answered){ setJustif(!!settings.justif); }
+}
+
+/* ---------- arranque ---------- */
+function init(){
+  var totalQ = 0, totalA = 0;
+  LAW.blocks.forEach(function(b){ b.arts.forEach(function(a){ totalA++; totalQ += a.q.length; }); });
+  var ws = $('wstats');
+  [[totalQ,'preguntas'],[LAW.blocks.length,'bloques'],[totalA,'arts. y disposiciones']].forEach(function(p){
+    var d = el('div','wstat'); d.appendChild(el('div','n',String(p[0]))); d.appendChild(el('div','l',p[1])); ws.appendChild(d);
+  });
+  renderSidebar(); drawSettings(); updateScore();
+
+  $('menu-btn').onclick = openSidebar;
+  $('overlay').onclick = closeSidebar;
+  $('btn-open-panel').onclick = function(){ if(window.matchMedia('(max-width:860px)').matches) openSidebar(); else { state.openBlock = 0; renderSidebar(); toast('Elige un título en el panel de la izquierda'); } };
+  $('btn-sim').onclick = startSim;
+  $('btn-next').onclick = next;
+  $('btn-prev').onclick = prev;
+  $('btn-justif').onclick = function(){ setJustif($('justif').className !== 'show'); };
+  $('btn-finish').onclick = function(){ if(confirm('¿Terminar el test y ver los resultados?')) finish(); };
+  $('btn-master').onclick = toggleMastered;
+  $('btn-repeat').onclick = function(){ repeat(false); };
+  $('btn-repeat-ko').onclick = function(){ repeat(true); };
+  $('btn-home').onclick = goHome;
+  $('btn-settings').onclick = function(){ $('modal').classList.add('show'); };
+  $('btn-close-settings').onclick = function(){ $('modal').classList.remove('show'); };
+  $('modal').onclick = function(e){ if(e.target.id==='modal') $('modal').classList.remove('show'); };
+  Array.prototype.forEach.call(document.querySelectorAll('.srow'), function(r){ r.onclick = function(){ toggleSetting(r.dataset.k); }; });
+  $('btn-reset-mastered').onclick = function(){
+    if(confirm('¿Quitar la marca de dominado de todos los artículos?')){ mastered = {}; sset('mastered', mastered); renderSidebar(); if($('quiz').classList.contains('show')) updateMasterBtn(); toast('Marcas eliminadas'); }
+  };
+  document.addEventListener('keydown', function(e){
+    if($('modal').classList.contains('show')){ if(e.key==='Escape') $('modal').classList.remove('show'); return; }
+    if(!$('quiz').classList.contains('show')) return;
+    var k = e.key.toLowerCase();
+    var map = {a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3};
+    if(k in map && !e.ctrlKey && !e.metaKey){ answer(map[k]); e.preventDefault(); }
+    else if(k==='enter' || k==='arrowright'){ next(); e.preventDefault(); }
+    else if(k==='arrowleft'){ prev(); e.preventDefault(); }
+    else if(k==='j' && $('btn-justif').style.display !== 'none'){ $('btn-justif').click(); e.preventDefault(); }
+  });
+}
+init();
+})();
+</script>
+</body>
+</html>
