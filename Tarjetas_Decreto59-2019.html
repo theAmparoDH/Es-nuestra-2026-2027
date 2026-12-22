@@ -137,6 +137,10 @@ button,input,textarea,select{font-family:inherit}
   .g3{min-width:0;flex:1;padding:12px 8px}
   #quit{flex-basis:100%;padding:8px}
 }
+#f-q{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:9px 10px;font-size:14px;margin-bottom:6px}
+.fhit{display:block;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px;cursor:pointer;line-height:1.4}
+.fhit:hover{border-color:var(--accent)}
+.fhit small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
 </style>
 </head>
 <body>
@@ -163,7 +167,7 @@ button,input,textarea,select{font-family:inherit}
         <span class="pill due">Hoy <b id="p-due">0</b></span>
         <span class="pill">Dominadas <b id="p-dom">0</b></span>
       </div>
-      <button class="icon-btn" id="btn-prog">Progreso</button>
+      <button class="icon-btn" id="btn-find">Buscar</button><button class="icon-btn" id="btn-prog">Progreso</button>
     </div>
     <div id="warn">Este navegador no deja guardar el progreso. Usa "Progreso" y exporta antes de cerrar la página.</div>
     <div id="content">
@@ -375,6 +379,28 @@ document.getElementById('btn-prog').onclick=function(){
   document.getElementById('m-slim').onclick=function(){var v=parseInt(document.getElementById('m-lim').value,10);if(!(v>0)){msg('Pon un número mayor que 0.',true);return}S.meta.limit=v;save();refresh();showWelcome();msg('Guardado: '+v+' nuevas al día.')};
   document.getElementById('m-rst').onclick=function(){var b=this;if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Pulsa otra vez para borrar';return}S=blank();save();refresh();showWelcome();msg('Progreso borrado.')};
 };
+/* buscador: ir a una tarjeta por número o buscar por palabra */
+var SORTED=D.cards.slice().sort(function(a,b){return a.num-b.num});
+function norm(s){return String(s||'').replace(/<[^>]*>/g,' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function goCard(id){closeModal();var i=SORTED.indexOf(BYID[id]);if(i<0)return;Q=SORTED.slice(i).map(function(x){return x.id});pos=0;res={ok:0,mid:0,ko:0};retry={};show('studyscr');render()}
+function openFind(){
+  modal('<h3>Buscar tarjeta</h3><p>Escribe el número de la tarjeta o una o varias palabras. Al elegir una tarjeta empiezas por ella y sigues con las siguientes por orden.</p><input type="search" id="f-q" placeholder="Número o palabra" autocomplete="off"><div id="f-res"></div><div class="mb"><button class="btn btn-ghost" id="f-cl">Cerrar</button></div>');
+  var inp=document.getElementById('f-q');setTimeout(function(){inp.focus()},30);
+  function run(){
+    var v=inp.value.trim(),out=[],r=document.getElementById('f-res');
+    if(!v){r.innerHTML='';return}
+    if(/^\d+$/.test(v)){var n=+v;out=SORTED.filter(function(c){return c.num===n})}
+    else{var w=norm(v).split(/\s+/).filter(function(x){return x.length>1});if(!w.length){r.innerHTML='';return}
+      out=SORTED.filter(function(c){var t=norm(c.q+' '+c.a+' '+c.src+' '+(c.t||''));return w.every(function(x){return t.indexOf(x)>=0})})}
+    if(!out.length){r.innerHTML='<p>No hay ninguna tarjeta que coincida.</p>';return}
+    r.innerHTML='<p>'+out.length+(out.length===1?' tarjeta':' tarjetas')+(out.length>60?'. Se muestran las 60 primeras.':'')+'</p>'+out.slice(0,60).map(function(c){return '<button class="fhit" data-id="'+esc(c.id)+'"><b>'+c.num+'.</b> '+esc(c.q.length>160?c.q.slice(0,160)+'…':c.q)+'<small>'+esc(c.src)+'</small></button>'}).join('');
+    [].forEach.call(r.querySelectorAll('.fhit'),function(b){b.onclick=function(){goCard(b.getAttribute('data-id'))}});
+  }
+  inp.oninput=run;
+  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();var f=document.querySelector('#f-res .fhit');if(f)f.click()}};
+  document.getElementById('f-cl').onclick=closeModal;
+}
+document.getElementById('btn-find').onclick=openFind;
 load();
 document.getElementById('sb-name').textContent=D.titulo+' · '+D.nombre;
 refresh();showWelcome();
